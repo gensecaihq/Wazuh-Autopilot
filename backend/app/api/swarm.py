@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from ..audit import audit_user
@@ -14,7 +13,7 @@ from ..security import Principal, require
 from ..serializers import agent_out, iso, run_out, run_summary
 from ..settings_store import get_section
 from ..skills_loader import all_skills, builtin_skills, skill_meta
-from ..standards import STANDARDS, STANDARDS_BY_ID, standard_ref
+from ..standards import STANDARDS, STANDARDS_BY_ID
 from ..swarm.factory import system_prompt
 from ..swarm.mcp import wazuh
 from ..swarm.tools import PLATFORM_TOOL_NAMES

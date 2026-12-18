@@ -7,7 +7,7 @@ from app.swarm.tools import PLATFORM_TOOL_NAMES
 MCP_READ_TOOLS = {
     "get_wazuh_alerts", "get_wazuh_alert_summary", "get_alerts_aggregated", "analyze_alert_patterns",
     "search_security_events", "get_wazuh_agents", "get_wazuh_running_agents", "check_agent_health",
-    "get_agent_processes", "get_agent_ports", "get_agent_configuration", "get_wazuh_vulnerabilities",
+    "get_agent_processes", "get_agent_ports", "get_agent_packages", "get_agent_configuration", "get_wazuh_vulnerabilities",
     "get_wazuh_critical_vulnerabilities", "get_wazuh_vulnerability_summary", "analyze_security_threat",
     "check_ioc_reputation", "perform_risk_assessment", "get_top_security_threats", "generate_security_report",
     "search_external_context", "run_compliance_check", "get_iso27001_dashboard", "get_iso27001_control_detail",

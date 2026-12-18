@@ -1,4 +1,4 @@
-# Mock Wazuh MCP Server — demo stand-in for gensecaihq/Wazuh-MCP-Server v4.3.0
+# Mock Wazuh MCP Server — demo stand-in for gensecaihq/Wazuh-MCP-Server v5.2.0
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MOCK_HOST=0.0.0.0 MOCK_PORT=3000

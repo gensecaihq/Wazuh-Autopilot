@@ -433,7 +433,16 @@ export interface EvalSuite {
 }
 
 export interface EvalSuiteDetail extends Omit<EvalSuite, "cases"> {
-  cases: { name: string; input: string; expected_tools: string[]; expected_contains: string[] }[];
+  cases: {
+    name: string;
+    input: string;
+    expected_tools?: string[];
+    expected_contains?: string[];
+    forbidden_tools?: string[];
+    forbidden_contains?: string[];
+    expected_actions?: { type: string; target?: string }[];
+    forbidden_targets?: string[];
+  }[];
 }
 
 export interface EvalRun {

@@ -2,14 +2,24 @@
 
 from typing import Any
 
+DEFAULT_MODEL_IDS = {"bedrock": "global.anthropic.claude-sonnet-5", "anthropic": "claude-sonnet-5",
+                     "vllm": "Qwen/Qwen3-32B", "nvidia_nim": "nvidia/nemotron-3-super-120b-a12b",
+                     "openai": "gpt-5.4", "litellm": "openai/gpt-5.4", "ollama": "qwen3:32b"}
+
+
+def accepts_sampling_params(model_id: str) -> bool:
+    """Claude models from 4.7 on, and every request on Anthropic API version 2026-10-21 (anthropic SDK 2.x),
+    reject temperature/top_p/top_k with a 400. Send them only to non-Claude models."""
+    return "claude" not in (model_id or "").lower()
+
 
 def build_model(settings: dict, override: dict | None = None):
     cfg = dict(settings)
     if override:
         cfg.update({k: v for k, v in override.items() if v})
     provider = (cfg.get("provider") or "bedrock").lower()
-    model_id = cfg.get("model_id") or ""
-    temperature = cfg.get("temperature")
+    model_id = cfg.get("model_id") or DEFAULT_MODEL_IDS.get(provider, "")
+    temperature = cfg.get("temperature") if accepts_sampling_params(model_id) else None
     max_tokens = int(cfg.get("max_tokens") or 4096)
     api_key = cfg.get("api_key") or ""
     base_url = (cfg.get("base_url") or "").rstrip("/")
@@ -17,7 +27,7 @@ def build_model(settings: dict, override: dict | None = None):
     if provider == "bedrock":
         from strands.models import BedrockModel
 
-        kwargs: dict[str, Any] = {"model_id": model_id or "global.anthropic.claude-sonnet-5",
+        kwargs: dict[str, Any] = {"model_id": model_id,
                                   "region_name": cfg.get("region") or "us-east-1", "max_tokens": max_tokens}
         if temperature is not None:
             kwargs["temperature"] = float(temperature)
@@ -33,7 +43,7 @@ def build_model(settings: dict, override: dict | None = None):
     if provider == "anthropic":
         from strands.models.anthropic import AnthropicModel
 
-        return AnthropicModel(client_args={"api_key": api_key}, model_id=model_id or "claude-sonnet-5",
+        return AnthropicModel(client_args={"api_key": api_key}, model_id=model_id,
                               max_tokens=max_tokens, params={k: v for k, v in params.items() if k != "max_tokens"})
 
     if provider in {"openai", "vllm", "nvidia_nim"}:
@@ -47,9 +57,7 @@ def build_model(settings: dict, override: dict | None = None):
         elif provider == "nvidia_nim":
             client_args["base_url"] = "https://integrate.api.nvidia.com/v1"
         return OpenAIModel(client_args=client_args,
-                           model_id=model_id or {"vllm": "Qwen/Qwen3-32B", "nvidia_nim": "nvidia/nemotron-3-super-120b-a12b"}.get(
-                               provider, "gpt-5.4"),
-                           params=params)
+                           model_id=model_id, params=params)
 
     if provider == "litellm":
         from strands.models.litellm import LiteLLMModel
@@ -59,13 +67,13 @@ def build_model(settings: dict, override: dict | None = None):
             client_args["api_key"] = api_key
         if base_url:
             client_args["api_base"] = base_url
-        return LiteLLMModel(client_args=client_args, model_id=model_id or "openai/gpt-5.4", params=params)
+        return LiteLLMModel(client_args=client_args, model_id=model_id, params=params)
 
     if provider == "ollama":
         from strands.models.ollama import OllamaModel
 
         # Ollama defaults to a 2048-token context, far too small for multi-step tool calling.
-        kwargs = {"model_id": model_id or "qwen3:32b", "max_tokens": max_tokens,
+        kwargs = {"model_id": model_id, "max_tokens": max_tokens,
                   "options": {"num_ctx": int(cfg.get("context_window") or 32768)}}
         if temperature is not None:
             kwargs["temperature"] = float(temperature)

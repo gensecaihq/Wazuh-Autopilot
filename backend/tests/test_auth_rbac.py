@@ -1,4 +1,3 @@
-from conftest import login
 
 
 def test_login_and_me(client, admin):

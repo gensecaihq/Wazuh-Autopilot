@@ -1,8 +1,8 @@
 # Wazuh Autopilot backend
 # The PyPI package is "strands-agents" ("strands" is an unrelated project).
-strands-agents[otel,openai,anthropic,ollama,litellm]==1.57.0
-strands-agents-evals==1.4.0
-mcp>=2.1,<3
+strands-agents[otel,openai,anthropic,ollama,litellm]==1.70.0
+strands-agents-evals==1.14.0
+mcp>=2.3,<2.4
 fastapi>=0.115,<1
 uvicorn[standard]>=0.30
 sqlalchemy>=2.0,<3

@@ -325,6 +325,33 @@
   "label": "Agent Ports"
  },
  {
+  "name": "get_agent_packages",
+  "description": "Look up the installed version of one package on one agent from the syscollector inventory (full version string with distribution revision, architecture, inventory scan time). Use it to check whether an advisory applies to a host. Reports status 'installed' or 'not_found'; a failed inventory query is an error.",
+  "inputSchema": {
+   "type": "object",
+   "properties": {
+    "agent_id": {
+     "type": "string",
+     "description": "ID of the agent"
+    },
+    "package_name": {
+     "type": "string",
+     "description": "Exact package name as the package manager reports it (case-sensitive), e.g. 'bash'"
+    },
+    "architecture": {
+     "type": "string",
+     "description": "Only this architecture (e.g. 'amd64', 'x86_64'); all are returned by default"
+    }
+   },
+   "required": [
+    "agent_id",
+    "package_name"
+   ],
+   "additionalProperties": false
+  },
+  "label": "Agent Package"
+ },
+ {
   "name": "get_agent_configuration",
   "description": "Get configuration details for a specific Wazuh agent",
   "inputSchema": {

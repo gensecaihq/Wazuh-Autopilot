@@ -1,4 +1,4 @@
-"""Wazuh MCP Server connectivity (gensecaihq/Wazuh-MCP-Server v4.3.0).
+"""Wazuh MCP Server connectivity (gensecaihq/Wazuh-MCP-Server v5.2.0).
 
 Two clients:
   * the agents' client drops every state-changing wazuh_* tool at list time, so
@@ -26,8 +26,21 @@ ACTION_TOOL_PATTERN = r"^wazuh_(?!check_)"
 _ACTION_RE = re.compile(ACTION_TOOL_PATTERN)
 
 
+_DECLARED_WRITE: set[str] = set()
+
+
 def is_action_tool(name: str) -> bool:
-    return bool(_ACTION_RE.match(name))
+    return bool(_ACTION_RE.match(name)) or name in _DECLARED_WRITE
+
+
+def declares_state_change(tool) -> bool:
+    """True when the server's MCP annotations mark the tool as not read-only (v5 annotates every tool).
+
+    A second, name-independent filter: a new write tool without the wazuh_ prefix still never reaches an agent.
+    Tools with no annotations fall back to the name pattern.
+    """
+    ann = getattr(getattr(tool, "mcp_tool", None), "annotations", None)
+    return getattr(ann, "readOnlyHint", None) is False
 
 
 class WazuhMcpAuth(httpx.Auth):
@@ -119,8 +132,8 @@ class WazuhMCP:
         if settings.get("api_key"):
             kwargs["auth_provider"] = self._auth
         if filtered:
-            kwargs["tool_filters"] = {"rejected": [_ACTION_RE]}
-        return MCPClient(url=f"{base}/mcp", application_name="wazuh-autopilot",
+            kwargs["tool_filters"] = {"rejected": [_ACTION_RE, declares_state_change]}
+        return MCPClient(url=f"{base}/mcp", application_name="wazuh-autopilot", auto_reconnect=True,
                          startup_timeout=int(settings.get("request_timeout_s") or 30), **kwargs)
 
     def _ensure(self, settings: dict) -> None:
@@ -134,6 +147,8 @@ class WazuhMCP:
         client.start()
         tools = client.list_tools_sync()
         self._agent_client, self._agent_tools, self._key = client, list(tools), key
+        # Names the server marked as state-changing, for the pre-tool hook (ApprovalGate).
+        _DECLARED_WRITE.update(t.tool_name for t in client.list_tools_sync(tool_filters={}) if declares_state_change(t))
         self.last_error = None
 
     def agent_tools(self, settings: dict) -> list:

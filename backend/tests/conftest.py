@@ -58,3 +58,17 @@ def wait_for(fn, timeout=30.0, interval=0.2):
             return result
         time.sleep(interval)
     raise AssertionError("condition not met in time")
+
+
+def grounded_case(src_ip="185.220.101.47", agent_id="001", agent_name="web-prod-01", user="root") -> str:
+    """A case whose Wazuh alert names src_ip / agent_id / user, so actions on them are grounded."""
+    from app.cases import add_case
+    from app.db import session_scope
+    from app.models import Alert, Case
+    with session_scope() as db:
+        case = add_case(db, Case(title="grounded", severity="high"))
+        from app.db import utcnow
+        db.add(Alert(wazuh_id=f"g-{time.time_ns()}", ts=utcnow(), rule_id="5712", rule_level=12, severity="high",
+                     rule_description="sshd brute force", agent_id=agent_id, agent_name=agent_name, src_ip=src_ip,
+                     dst_user=user, case_id=case.id, raw={}))
+        return case.id

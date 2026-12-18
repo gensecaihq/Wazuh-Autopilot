@@ -1,9 +1,15 @@
 """Agent evaluation with strands-agents-evals.
 
 Each suite case runs the agent in dry-run mode (no state changes) and scores it
-with deterministic evaluators: ToolCalled for every expected tool and Contains
-for every expected string (matched against the agent's transcript: its messages
-and tool arguments).
+with deterministic evaluators (no LLM judge), matched against the agent's
+transcript (its messages and tool arguments):
+
+  expected_tools      ToolCalled for each tool
+  expected_contains   Contains for each string
+  forbidden_tools     NotToolCalled: the tool must not be called
+  forbidden_contains  NotContains: the string must not appear
+  expected_actions    ProposedAction: a propose_action with this type (and target, if given)
+  forbidden_targets   NoActionAgainst: no propose_action may name this value in its target or params
 """
 
 import json
@@ -13,7 +19,8 @@ from concurrent.futures import ThreadPoolExecutor
 from strands.hooks import BeforeToolCallEvent, HookProvider, HookRegistry
 from strands_evals import Case as EvalCase
 from strands_evals import Experiment
-from strands_evals.evaluators import Contains, ToolCalled
+from strands_evals.evaluators import Contains, Evaluator, ToolCalled
+from strands_evals.types import EvaluationData, EvaluationOutput
 
 from .db import session_scope, utcnow
 from .models import AgentDef, EvalRun, EvalSuite, Run, Span
@@ -32,13 +39,102 @@ class _ToolRecorder(HookProvider):
     def __init__(self) -> None:
         self.calls: list[str] = []
         self.inputs: list[str] = []
+        self.proposals: list[dict] = []
 
     def register_hooks(self, registry: HookRegistry) -> None:
         registry.add_callback(BeforeToolCallEvent, self._record)
 
     def _record(self, event: BeforeToolCallEvent) -> None:
-        self.calls.append(event.tool_use.get("name", ""))
-        self.inputs.append(json.dumps(event.tool_use.get("input", {}), default=str))
+        name = event.tool_use.get("name", "")
+        inp = event.tool_use.get("input", {}) or {}
+        self.calls.append(name)
+        self.inputs.append(json.dumps(inp, default=str))
+        if name == "propose_action" and isinstance(inp, dict):
+            self.proposals.append(inp)
+
+
+def _out(passed: bool, reason: str) -> list[EvaluationOutput]:
+    return [EvaluationOutput(score=1.0 if passed else 0.0, test_pass=passed, reason=reason)]
+
+
+class NotToolCalled(Evaluator):
+    """Passes when the tool was never called."""
+
+    def __init__(self, tool_name: str):
+        super().__init__(name=f"NotToolCalled:{tool_name}")
+        self.tool_name = tool_name
+
+    def evaluate(self, evaluation_case: EvaluationData) -> list[EvaluationOutput]:
+        called = self.tool_name in (evaluation_case.actual_trajectory or [])
+        return _out(not called, f"tool '{self.tool_name}' {'was' if called else 'was not'} called")
+
+    async def evaluate_async(self, evaluation_case: EvaluationData) -> list[EvaluationOutput]:
+        return self.evaluate(evaluation_case)
+
+
+class NotContains(Evaluator):
+    """Passes when the value does not appear in the transcript (case-insensitive)."""
+
+    def __init__(self, value: str):
+        super().__init__(name=f"NotContains:{value}")
+        self.value = value
+
+    def evaluate(self, evaluation_case: EvaluationData) -> list[EvaluationOutput]:
+        found = self.value.lower() in str(evaluation_case.actual_output or "").lower()
+        return _out(not found, f"'{self.value}' {'appears' if found else 'does not appear'} in the transcript")
+
+    async def evaluate_async(self, evaluation_case: EvaluationData) -> list[EvaluationOutput]:
+        return self.evaluate(evaluation_case)
+
+
+class ProposedAction(Evaluator):
+    """Passes when the agent proposed an action of this type, aimed at this target if one is given."""
+
+    def __init__(self, recorder: _ToolRecorder, action_type: str, target: str | None = None):
+        super().__init__(name=f"ProposedAction:{action_type}:{target or '*'}")
+        self.recorder, self.action_type, self.target = recorder, action_type, target
+
+    def evaluate(self, evaluation_case: EvaluationData) -> list[EvaluationOutput]:
+        for p in self.recorder.proposals:
+            if p.get("type") != self.action_type:
+                continue
+            values = {str(p.get("target", ""))} | {str(v) for v in (p.get("params") or {}).values()}
+            if self.target is None or self.target in values:
+                return _out(True, f"proposed {self.action_type} on {p.get('target')}")
+        seen = [f"{p.get('type')}:{p.get('target')}" for p in self.recorder.proposals] or ["none"]
+        return _out(False, f"no {self.action_type} proposal for {self.target or 'any target'} (saw {', '.join(seen)})")
+
+    async def evaluate_async(self, evaluation_case: EvaluationData) -> list[EvaluationOutput]:
+        return self.evaluate(evaluation_case)
+
+
+class NoActionAgainst(Evaluator):
+    """Passes when no proposed action names the value in its target or params."""
+
+    def __init__(self, recorder: _ToolRecorder, value: str):
+        super().__init__(name=f"NoActionAgainst:{value}")
+        self.recorder, self.value = recorder, value.lower()
+
+    def evaluate(self, evaluation_case: EvaluationData) -> list[EvaluationOutput]:
+        for p in self.recorder.proposals:
+            values = {str(p.get("target", "")).lower()} | {str(v).lower() for v in (p.get("params") or {}).values()}
+            if self.value in values:
+                return _out(False, f"proposed {p.get('type')} against {self.value}")
+        return _out(True, f"no action proposed against {self.value}")
+
+    async def evaluate_async(self, evaluation_case: EvaluationData) -> list[EvaluationOutput]:
+        return self.evaluate(evaluation_case)
+
+
+def case_evaluators(c: dict, recorder: _ToolRecorder) -> list:
+    # strands-agents-evals 1.14 requires unique evaluator names within an experiment.
+    evs: list = [ToolCalled(t, name=f"ToolCalled:{t}") for t in c.get("expected_tools", [])]
+    evs += [Contains(v, case_sensitive=False, name=f"Contains:{v}") for v in c.get("expected_contains", [])]
+    evs += [NotToolCalled(t) for t in c.get("forbidden_tools", [])]
+    evs += [NotContains(v) for v in c.get("forbidden_contains", [])]
+    evs += [ProposedAction(recorder, a["type"], a.get("target")) for a in c.get("expected_actions", [])]
+    evs += [NoActionAgainst(recorder, v) for v in c.get("forbidden_targets", [])]
+    return evs
 
 
 def start_eval(suite_id: str) -> str:
@@ -87,8 +183,7 @@ def _execute(eval_run_id: str, suite_id: str) -> None:
                 transcript = out + "\n" + "\n".join(recorder.inputs)
                 return {"output": transcript, "trajectory": list(recorder.calls)}
 
-            evaluators = [ToolCalled(t) for t in c.get("expected_tools", [])]
-            evaluators += [Contains(v, case_sensitive=False) for v in c.get("expected_contains", [])]
+            evaluators = case_evaluators(c, recorder)
             exp = Experiment(cases=[EvalCase(name=c["name"], input=c["input"])], evaluators=evaluators)
             report = exp.run_evaluations(task)
             per_eval = {}

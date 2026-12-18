@@ -8,6 +8,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from .audit import audit
+from .cases import add_case
 from .db import session_scope, utcnow
 from .events import bus
 from .models import Alert, Case, Run, TimelineEvent, Workflow
@@ -121,17 +122,16 @@ def ingest(raws: list[dict], source: str = "webhook") -> dict:
                                      text=f"Grouped alert {alert.rule_id}: {alert.rule_description[:120]}"))
                 bus.publish("alert.ingested", alert_out(alert))
                 continue
-            number = (db.query(func.max(Case.number)).scalar() or 0) + 1
             host = alert.agent_name or f"agent {alert.agent_id}"
-            case = Case(number=number, title=f"{alert.rule_description.rstrip('.')[:180]} on {host}",
+            case = Case(title=f"{alert.rule_description.rstrip('.')[:180]} on {host}",
                         summary="Opened automatically from Wazuh; awaiting triage.", severity=alert.severity,
                         status="open", confidence=0.5, group_key=group_key, mitre=alert.mitre,
                         entities=[e for e in [
                             {"type": "host", "value": alert.agent_name, "role": "victim", "enrichment": {"agent_id": alert.agent_id}} if alert.agent_name else None,
                             {"type": "ip", "value": alert.src_ip, "role": "attacker", "enrichment": {"country": alert.src_country}} if alert.src_ip else None,
                         ] if e])
-            db.add(case)
-            db.flush()
+            add_case(db, case)
+            number = case.number
             alert.case_id = case.id
             db.add(TimelineEvent(case_id=case.id, kind="alert", actor="wazuh", ref_id=alert.id,
                                  text=f"Alert {alert.rule_id} (level {alert.rule_level}) on {host}"))
@@ -181,14 +181,44 @@ def _extract_alerts(text: str) -> list[dict]:
 
 
 class Poller:
+    """Polls get_wazuh_alerts. The server returns the newest alerts first and caps each call at `limit`, so a burst
+    bigger than one page is walked backwards with timestamp_end until it reaches the cursor."""
+
+    PAGE = 500
+    MAX_PAGES = 20
+
     def __init__(self) -> None:
         self.last_poll_at: datetime | None = None
         self.last_error: str | None = None
         self.last_count = 0
         self._cursor: datetime | None = None
 
+    def _fetch(self, wazuh, settings: dict, since: datetime) -> tuple[list[dict], bool]:
+        """All alerts newer than `since`, oldest page last. Second value is False when MAX_PAGES was hit."""
+        from .swarm.mcp import result_text
+        out: list[dict] = []
+        end: datetime | None = None
+        for _ in range(self.MAX_PAGES):
+            args = {"limit": self.PAGE, "compact": False, "timestamp_start": since.strftime("%Y-%m-%dT%H:%M:%SZ")}
+            if end is not None:
+                args["timestamp_end"] = end.strftime("%Y-%m-%dT%H:%M:%SZ")
+            page = _extract_alerts(result_text(wazuh.execute(settings, "get_wazuh_alerts", args)))
+            out.extend(page)
+            if len(page) < self.PAGE:
+                return out, True
+            oldest = min(_parse_ts(a.get("timestamp")) for a in page)
+            # Bounds have second granularity, so end the next page just after the oldest alert's second. That
+            # re-reads part of this page (ingest drops duplicates by wazuh_id) but can't skip the rest of that second.
+            nxt = oldest.replace(microsecond=0) + timedelta(seconds=1)
+            if end is not None and nxt >= end:
+                nxt = end - timedelta(seconds=1)  # a full page inside one second; move on rather than loop
+            if nxt <= since:
+                return out, True
+            end = nxt
+        return out, False
+
     def poll_once(self) -> int:
-        from .swarm.mcp import result_text, wazuh
+        from .swarm.mcp import wazuh
         with session_scope() as db:
             cfg = get_section(db, "ingestion")
             wazuh_settings = get_section(db, "wazuh")
@@ -196,14 +226,17 @@ class Poller:
             return 0
         since = self._cursor or (utcnow() - timedelta(minutes=15))
         try:
-            raw = wazuh.execute(wazuh_settings, "get_wazuh_alerts", {
-                "limit": 500, "compact": False, "timestamp_start": since.strftime("%Y-%m-%dT%H:%M:%SZ")})
-            alerts = _extract_alerts(result_text(raw))
+            alerts, complete = self._fetch(wazuh, wazuh_settings, since)
+            alerts.sort(key=lambda a: _parse_ts(a.get("timestamp")))  # ingest oldest first
             result = ingest(alerts, source="poll")
             if alerts:
                 newest = max(_parse_ts(a.get("timestamp")) for a in alerts)
                 self._cursor = max(since, newest - timedelta(seconds=1))
-            self.last_error, self.last_count = None, result["accepted"]
+            self.last_count = result["accepted"]
+            self.last_error = None if complete else (
+                f"alert backlog exceeded {self.PAGE * self.MAX_PAGES} alerts in one poll; older alerts were skipped")
+            if not complete:
+                log.warning(self.last_error)
             return result["accepted"]
         except Exception as e:
             self.last_error = f"{type(e).__name__}: {e}"

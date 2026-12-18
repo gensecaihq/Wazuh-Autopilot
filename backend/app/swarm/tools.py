@@ -15,7 +15,8 @@ from sqlalchemy import func, or_
 from strands import ToolContext, tool
 
 from ..audit import audit
-from ..catalog import ACTIONS_BY_TYPE
+from ..cases import add_case
+from ..catalog import ACTIONS_BY_TYPE, action_risk, mcp_arguments, missing_arguments
 from ..db import session_scope, utcnow
 from ..events import bus
 from ..models import Action, AgentDef, Alert, Case, DetectionProposal, Finding, Report, TimelineEvent
@@ -23,8 +24,19 @@ from ..policy import decide, get_policy
 from ..serializers import action_out, case_number, case_out, iso
 
 SEVERITIES = ["informational", "low", "medium", "high", "critical"]
+CASE_STATUSES = {"open", "triage", "investigating", "contained", "resolved", "closed", "false_positive"}
+# Closing a case or calling it a false positive ends the response; that is a human decision.
+HUMAN_ONLY_STATUSES = {"closed", "false_positive"}
+
+
+def _severity_floor(db, case: Case) -> str:
+    """Highest rule-derived severity among the case's Wazuh alerts. Agents may raise severity but not go below it."""
+    rows = [r for (r,) in db.query(Alert.severity).filter(Alert.case_id == case.id).distinct().all()]
+    ranked = [SEVERITIES.index(r) for r in rows if r in SEVERITIES]
+    return SEVERITIES[max(ranked)] if ranked else "informational"
 ENTITY_TYPES = {"ip", "host", "user", "process", "file", "hash", "domain", "url", "email"}
 MAX_ENTITIES_PER_TYPE = 50
+_PROPOSE_LOCK = threading.Lock()
 
 
 @dataclass
@@ -142,11 +154,8 @@ def build_platform_tools(ctx: RunContext) -> dict:
             case = _resolve_case(db, None, ctx) if ctx.case_id else None
             created = case is None
             if created:
-                number = (db.query(func.max(Case.number)).scalar() or 0) + 1
-                case = Case(number=number, title=title[:300], summary=summary, severity=severity,
-                            confidence=max(0.0, min(1.0, float(confidence))), status="triage")
-                db.add(case)
-                db.flush()
+                case = add_case(db, Case(title=title[:300], summary=summary, severity=severity,
+                                         confidence=max(0.0, min(1.0, float(confidence))), status="triage"))
                 db.add(TimelineEvent(case_id=case.id, kind="agent", actor=agent, text=f"Case opened: {title}"))
                 audit(db, "case.created", actor_name=agent, actor_type="agent", target=case_number(case.number))
             ids = set(alert_ids or []) | set(ctx.alert_ids)
@@ -166,8 +175,10 @@ def build_platform_tools(ctx: RunContext) -> dict:
 
         Args:
             case_id: Case number like INC-0042.
-            status: open | triage | investigating | contained | resolved | closed | false_positive
-            severity: informational | low | medium | high | critical
+            status: open | triage | investigating | contained | resolved. Only a human can set closed or
+                false_positive: record a finding with your reasoning instead.
+            severity: informational | low | medium | high | critical (not below the severity of the case's
+                Wazuh alerts)
             summary: Replacement summary (keep it current and concise).
             confidence: 0-1 true-positive confidence.
             title: Replacement title.
@@ -179,15 +190,27 @@ def build_platform_tools(ctx: RunContext) -> dict:
             case = _resolve_case(db, case_id, ctx)
             if not case:
                 return _dump({"error": f"case {case_id} not found"})
-            changes = []
-            if status and status != case.status:
+            changes, refused = [], []
+            status = (status or "").strip().lower()
+            if status and status not in CASE_STATUSES:
+                refused.append(f"unknown status '{status}'")
+            elif status in HUMAN_ONLY_STATUSES:
+                refused.append(f"only a human can set status '{status}'; record a finding with your reasoning")
+            elif status and status != case.status:
                 changes.append(f"status {case.status} → {status}")
                 case.status = status
-                if status in {"resolved", "closed", "false_positive"}:
+                if status == "resolved":
                     case.resolved_at = utcnow()
-            if severity and severity.lower() in SEVERITIES and severity.lower() != case.severity:
-                changes.append(f"severity {case.severity} → {severity.lower()}")
-                case.severity = severity.lower()
+            severity = (severity or "").strip().lower()
+            if severity and severity not in SEVERITIES:
+                refused.append(f"unknown severity '{severity}'")
+            elif severity and severity != case.severity:
+                floor = _severity_floor(db, case)
+                if SEVERITIES.index(severity) < SEVERITIES.index(floor):
+                    refused.append(f"severity can't go below '{floor}', the severity of the case's Wazuh alerts")
+                else:
+                    changes.append(f"severity {case.severity} → {severity}")
+                    case.severity = severity
             if summary:
                 case.summary = summary
             if title:
@@ -199,7 +222,10 @@ def build_platform_tools(ctx: RunContext) -> dict:
                 db.add(TimelineEvent(case_id=case.id, kind="status", actor=agent, text="; ".join(changes)))
             db.flush()
             _publish_case(db, case)
-            return _dump({"case_id": case_number(case.number), "status": case.status, "severity": case.severity})
+            out = {"case_id": case_number(case.number), "status": case.status, "severity": case.severity}
+            if refused:
+                out["refused"] = refused
+            return _dump(out)
 
     @tool(context=True)
     def add_entities(case_id: str, entities: list[dict], tool_context: ToolContext) -> str:
@@ -313,7 +339,8 @@ def build_platform_tools(ctx: RunContext) -> dict:
                 quarantine_file | active_response | restart_wazuh
             target: Primary target (IP, agent id, username, file path or process id).
             params: Action parameters, e.g. {"ip_address": "1.2.3.4", "agent_id": "001"} or
-                {"agent_id": "007", "process_id": "4242"} or {"agent_id": "004", "username": "jdoe"}.
+                {"agent_id": "007", "process_id": 4242} or {"agent_id": "004", "username": "jdoe"}. block_ip
+                needs an agent_id; a fleet-wide block needs {"all_agents": true} and always goes to a human.
             confidence: 0-1 confidence the action is warranted.
             rationale: Why this action, why now, expected effect and rollback.
         """
@@ -321,11 +348,20 @@ def build_platform_tools(ctx: RunContext) -> dict:
         spec = ACTIONS_BY_TYPE.get(type)
         if not spec:
             return _dump({"error": f"unknown action type '{type}'", "valid": list(ACTIONS_BY_TYPE)})
-        with ctx.lock, session_scope() as db:
+        # Underscore keys are reserved for the platform; never accept them from a model.
+        params = {k: v for k, v in (params or {}).items() if not str(k).startswith("_")}
+        missing = missing_arguments(type, mcp_arguments(type, target, params))
+        if missing:
+            return _dump({"status": "invalid", "error": f"{type} needs: {', '.join(missing)}",
+                          "hint": "Put the Wazuh agent_id (and process_id / username / file_path) in params."})
+        # Process-wide, not per run: the hourly autonomous budget and the duplicate check read then write, so
+        # concurrent runs must not interleave here. The lock is released only after the session commits.
+        with _PROPOSE_LOCK, session_scope() as db:
             case = _resolve_case(db, case_id, ctx)
             agent_row = db.get(AgentDef, agent)
             decision = decide(db, type, target, params or {}, float(confidence),
-                              agent_row.autonomy_cap if agent_row else "recommend")
+                              agent_row.autonomy_cap if agent_row else "recommend",
+                              case_id=case.id if case else None)
             if not decision.allowed:
                 audit(db, "action.refused", actor_name=agent, actor_type="agent", target=f"{type}:{target}",
                       detail={"reason": decision.reason})
@@ -339,7 +375,7 @@ def build_platform_tools(ctx: RunContext) -> dict:
             policy = get_policy(db)
             auto = decision.mode == "autonomous"
             action = Action(case_id=case.id if case else None, run_id=ctx.run_id, type=type, target=str(target)[:300],
-                            params=params or {}, risk=spec["risk"], confidence=float(confidence),
+                            params=params or {}, risk=action_risk(type, params), confidence=float(confidence),
                             rationale=rationale, proposed_by=agent, autonomy=decision.mode,
                             status="approved" if auto else "proposed", auto_approved=auto,
                             approved_by_name="Autopilot policy" if auto else None,

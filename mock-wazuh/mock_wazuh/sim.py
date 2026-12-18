@@ -12,7 +12,7 @@ import copy
 import random
 import threading
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 MANAGER = {"name": "wazuh-manager"}
 WAZUH_VERSION = "v4.12.0"

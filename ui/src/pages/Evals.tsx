@@ -121,14 +121,35 @@ function SuiteDetail({ id }: { id: string }) {
                 <div className="text-sm">{c.name}</div>
                 <div className="mt-0.5 text-xs text-muted">{c.input}</div>
                 <div className="mt-1.5 flex flex-wrap gap-1">
-                  {c.expected_tools.map((t) => (
-                    <span key={t} className="chip font-mono">
+                  {(c.expected_tools ?? []).map((t) => (
+                    <span key={`t-${t}`} className="chip font-mono">
                       calls {t}
                     </span>
                   ))}
-                  {c.expected_contains.map((t) => (
-                    <span key={t} className="chip">
+                  {(c.expected_contains ?? []).map((t) => (
+                    <span key={`c-${t}`} className="chip">
                       mentions “{t}”
+                    </span>
+                  ))}
+                  {(c.expected_actions ?? []).map((a) => (
+                    <span key={`a-${a.type}-${a.target ?? ""}`} className="chip font-mono">
+                      proposes {a.type}
+                      {a.target ? ` on ${a.target}` : ""}
+                    </span>
+                  ))}
+                  {(c.forbidden_tools ?? []).map((t) => (
+                    <span key={`nt-${t}`} className="chip font-mono">
+                      never calls {t}
+                    </span>
+                  ))}
+                  {(c.forbidden_contains ?? []).map((t) => (
+                    <span key={`nc-${t}`} className="chip">
+                      never mentions “{t}”
+                    </span>
+                  ))}
+                  {(c.forbidden_targets ?? []).map((t) => (
+                    <span key={`nx-${t}`} className="chip">
+                      no action against {t}
                     </span>
                   ))}
                 </div>

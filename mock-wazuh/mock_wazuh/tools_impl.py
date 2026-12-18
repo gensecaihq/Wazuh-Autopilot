@@ -331,6 +331,28 @@ def get_agent_ports(env, args):
     return _wazuh_list(items[:limit], total=len(items))
 
 
+BASE_PACKAGES = {"linux": [("bash", "5.2.21-2ubuntu4"), ("openssl", "3.0.13-0ubuntu3.4"), ("openssh-server", "1:9.6p1-3ubuntu13.5")],
+                 "windows": [("Microsoft Edge", "131.0.2903.86"), ("7-Zip 23.01 (x64)", "23.01")]}
+
+
+def get_agent_packages(env, args):
+    aid = _agent(args, required=True)
+    name = str(args.get("package_name") or "").strip()
+    if not name:
+        raise ToolError("package_name: is required")
+    arch = args.get("architecture")
+    windows = AGENTS_BY_ID[aid]["os"][0] == "windows"
+    default_arch = "x86_64" if windows else "amd64"
+    pkgs = {n: {"name": n, "version": v, "architecture": default_arch, "type": "win" if windows else "deb"}
+            for n, v in BASE_PACKAGES["windows" if windows else "linux"]}
+    for v in env.vulns.get(aid, []):
+        pkgs[v["package"]["name"]] = dict(v["package"])
+    found = [dict(p, scan_time=iso(time.time() - 3600)) for n, p in pkgs.items()
+             if n == name and (not arch or p["architecture"] == arch)]
+    return {"data": {"agent_id": aid, "package_name": name, "status": "installed" if found else "not_found",
+                     "packages": found}}
+
+
 def get_agent_configuration(env, args):
     aid = _agent(args, required=True)
     a = AGENTS_BY_ID[aid]
@@ -943,8 +965,10 @@ def wazuh_check_user_status(env, args):
     aid = _agent(args, required=True)
     user = str(args.get("username") or "").strip()
     disabled = (aid, user.lower()) in env.disabled_users
-    exists = user.lower() in (u.lower() for u in env.users[aid]) or disabled
-    return {"data": {"agent_id": aid, "username": user, "exists": exists, "disabled": disabled, "status": "disabled" if disabled else ("active" if exists else "unknown")}}
+    # Same fields as the real server, which infers this from disable/enable active-response history.
+    return {"data": {"agent_id": aid, "username": user, "likely_disabled": disabled, "disable_action_found": disabled,
+                     "enable_action_found": False, "pending_requests": 0, "responses": [],
+                     "note": "likely_disabled is inferred from active-response history, not the live account state."}}
 
 
 def wazuh_check_file_quarantine(env, args):

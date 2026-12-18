@@ -1,14 +1,16 @@
 """Response action catalog: maps platform action types to Wazuh MCP tools.
 
-Tool names and argument names follow gensecaihq/Wazuh-MCP-Server v4.3.0.
+Tool names and argument names follow gensecaihq/Wazuh-MCP-Server v5.2.0 (also 4.3+).
 """
 
 ACTIONS = [
     {"type": "block_ip", "label": "Block IP", "mcp_tool": "wazuh_block_ip",
      "verify_tool": "wazuh_check_blocked_ip", "rollback_tool": "wazuh_firewall_allow",
      "risk": "low", "reversible": True, "d3fend": "D3-ITF",
-     "description": "Drop inbound traffic from an IP on one agent or fleet-wide (stock firewall-drop). Permanent until "
-                    "rolled back; rollback needs the operator's firewall undo script (WAZUH_AR_FIREWALL_UNDO_COMMAND)."},
+     "description": "Drop inbound traffic from an IP on one agent (stock firewall-drop), or fleet-wide when params set "
+                    "all_agents=true (high risk, always needs a human; the server also needs WAZUH_ALLOW_FLEET_AR). "
+                    "Permanent until rolled back; rollback needs the operator's firewall undo script "
+                    "(WAZUH_AR_FIREWALL_UNDO_COMMAND)."},
     {"type": "firewall_drop", "label": "Firewall drop", "mcp_tool": "wazuh_firewall_drop",
      "verify_tool": "wazuh_check_blocked_ip", "rollback_tool": "wazuh_firewall_allow",
      "risk": "low", "reversible": True, "d3fend": "D3-ITF",
@@ -62,22 +64,41 @@ DEFAULT_ACTION_RULES = [
 ]
 
 
+def is_fleet_wide(action_type: str, params: dict | None) -> bool:
+    """A block_ip that targets every agent. Only ever explicit: never inferred from a missing agent_id."""
+    return action_type == "block_ip" and (params or {}).get("all_agents") is True and not (params or {}).get("agent_id")
+
+
+def action_risk(action_type: str, params: dict | None) -> str:
+    spec = ACTIONS_BY_TYPE[action_type]
+    return "high" if is_fleet_wide(action_type, params) else spec["risk"]
+
+
+def _pid(value):
+    """The server's process_id schema is an integer (1..999999)."""
+    try:
+        pid = int(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+    return pid if 1 <= pid <= 999999 else None
+
+
 def mcp_arguments(action_type: str, target: str, params: dict) -> dict:
-    """Build Wazuh MCP tool arguments for an action (v4.3.0 input schemas)."""
+    """Build Wazuh MCP tool arguments for an action (v5.2.0 input schemas)."""
     p = dict(params or {})
     agent_id = p.get("agent_id")
     if action_type == "block_ip":
         args = {"ip_address": p.get("ip_address") or target}
         if agent_id:
             args["agent_id"] = agent_id
-        else:
-            args["all_agents"] = True  # the server refuses a block with neither
+        elif is_fleet_wide(action_type, p):
+            args["all_agents"] = True
     elif action_type in {"firewall_drop", "host_deny"}:
         args = {"agent_id": agent_id, "src_ip": p.get("src_ip") or p.get("ip_address") or target}
     elif action_type == "isolate_host":
         args = {"agent_id": agent_id or target}
     elif action_type == "kill_process":
-        args = {"agent_id": agent_id, "process_id": str(p.get("process_id") or p.get("pid") or target)}
+        args = {"agent_id": agent_id, "process_id": _pid(p.get("process_id") or p.get("pid") or target)}
     elif action_type == "disable_user":
         args = {"agent_id": agent_id, "username": p.get("username") or target}
     elif action_type == "quarantine_file":
@@ -100,7 +121,10 @@ def missing_arguments(action_type: str, args: dict) -> list[str]:
         "disable_user": ["agent_id", "username"], "quarantine_file": ["agent_id", "file_path"],
         "active_response": ["agent_id", "command"], "restart_wazuh": ["target"],
     }
-    return [k for k in required.get(action_type, []) if not args.get(k)]
+    missing = [k for k in required.get(action_type, []) if not args.get(k)]
+    if action_type == "block_ip" and not args.get("agent_id") and not args.get("all_agents"):
+        missing.append("agent_id (or all_agents=true)")
+    return missing
 
 
 def verify_arguments(action_type: str, args: dict) -> dict | None:
