@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 - Updated `react-router-dom` to 7.18.8 for GHSA-2rq8-3rm6-2w8f and GHSA-qhgm-jj2j-75wj (high). Both affect server-side rendering and the turbo-stream deserializer, which the console doesn't use, but 3.1.0 failed the CI audit on them.
+- The platform image now applies Debian security updates at build time. The upstream `python:3.12-slim` base hadn't been rebuilt with the fixes for glibc, OpenSSL, zstd and shadow (11 high/critical CVEs flagged by the image scan).
 
 ## [3.1.0] - 2026-12-19
 

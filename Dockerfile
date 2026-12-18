@@ -11,6 +11,8 @@ RUN npm run build
 FROM python:3.12-slim AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     AUTOPILOT_DATA_DIR=/data AUTOPILOT_UI_DIST=/app/ui/dist
+# Pick up Debian security fixes the upstream base image hasn't been rebuilt with yet.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home --uid 10001 autopilot && mkdir -p /data && chown autopilot /data
 WORKDIR /app/backend
 COPY backend/requirements.txt ./
