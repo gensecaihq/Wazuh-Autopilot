@@ -21,7 +21,7 @@ the attacker may have re-established access. Verify every executed action.
    check actually looks at. None of them read live host state, so treat a positive as strong
    evidence, not proof:
 
-| Action type | Check tool | What it inspects (Wazuh MCP Server v4.3.0) | Verified when |
+| Action type | Check tool | What it inspects (Wazuh MCP Server v5.2.0, Wazuh 4.x) | Verified when |
 |---|---|---|---|
 | block_ip / firewall_drop / host_deny | `wazuh_check_blocked_ip(ip_address, agent_id)` | active-response alerts (`rule.groups: active_response`) with `data.srcip` = IP in the last 24h, e.g. rule 651 "Host Blocked by firewall-drop Active Response" or rule 653 (host-deny) | `blocked: true` (`matching_alerts` > 0) |
 | isolate_host | `wazuh_check_agent_isolation(agent_id)` | a recent active-response alert mentioning isolation for the agent. Connection status is **not** a signal: an isolated host keeps its manager link | `isolation_confirmed: true` |
@@ -29,6 +29,10 @@ the attacker may have re-established access. Verify every executed action.
 | disable_user | `wazuh_check_user_status(agent_id, username)` | active-response alerts mentioning the user in the last 24h, classified disable/enable. A heuristic, not order-aware | `likely_disabled: true` |
 | quarantine_file | `wazuh_check_file_quarantine(agent_id, file_path)` | the latest FIM "deleted" alert (rule 553) for the exact path. Needs the path under FIM monitoring and the Indexer configured | `quarantined: true` |
 | restart_wazuh | `check_agent_health(agent_id)` | agent status and last keepalive | agent active with a keepalive after execution |
+
+   On Wazuh 5.x the check tools read the `wazuh-active-responses` data stream instead of
+   alerts and return `matching_responses` / `pending_requests`. A response there was only
+   queued for the agent; a pending request means the agent hasn't picked it up yet.
 
    Wazuh writes the AR alerts only after the agent runs the script, so an AR alert
    (rules 651, 653, or rule 657 "Active response: <program> - <command>") is better evidence
@@ -40,7 +44,8 @@ the attacker may have re-established access. Verify every executed action.
 4. Look for **effect** evidence too: `get_wazuh_alerts` after execution time. Did the
    blocked IP keep generating alerts (for example more rule 5710 from the same `data.srcip`)?
    Did the killed process reappear in `get_agent_processes`? A block that was undone shows
-   up as rule 652 "Host Unblocked by firewall-drop Active Response", usually from an AR timeout.
+   up as rule 652 "Host Unblocked by firewall-drop Active Response", from a rollback or an operator
+   undo script (API-dispatched blocks have no timeout).
 5. Wait-and-recheck guidance: AR is asynchronous; if the first check is negative within
    2 minutes of execution, report `pending` and recommend a re-check rather than failure.
 

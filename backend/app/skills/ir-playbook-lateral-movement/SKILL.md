@@ -62,9 +62,9 @@ Check current state first (`wazuh_check_agent_isolation`, `wazuh_check_user_stat
 | Situation | Proposal |
 |---|---|
 | Source host confirmed compromised | `propose_action(type="isolate_host", target=<src id>, params={"agent_id": <src id>})` (D3-NI) |
-| Compromised account active on a host | `propose_action(type="disable_user", params={"agent_id": <host>, "username": <account>})` (D3-AL) |
-| Remote-execution tooling running | `propose_action(type="kill_process", params={"agent_id": <host>, "process_id": <pid>})` |
-| External C2 seen from touched hosts | `propose_action(type="block_ip", params={"ip_address": <c2>, "all_agents": true})` |
+| Compromised account active on a host | `propose_action(type="disable_user", target=<account>, params={"agent_id": <host>, "username": <account>})` (D3-AL) |
+| Remote-execution tooling running | `propose_action(type="kill_process", target=<pid>, params={"agent_id": <host>, "process_id": <pid>})` |
+| External C2 seen from touched hosts | `propose_action(type="block_ip", target=<c2>, params={"ip_address": <c2>, "all_agents": true})` |
 | Destination hosts with confirmed attacker activity | `isolate_host` per host, ordered by criticality |
 
 Sequencing: isolate the source before killing processes; disable accounts after isolation so the attacker can't

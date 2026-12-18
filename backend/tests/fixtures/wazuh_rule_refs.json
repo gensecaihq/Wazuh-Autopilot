@@ -193,6 +193,10 @@
    "level": 11,
    "description": "Unsigned kernel module was loaded"
   },
+  "5133": {
+   "level": 11,
+   "description": "Signed but untrusted kernel module was loaded"
+  },
   "5302": {
    "level": 9,
    "description": "User missed the password to change UID to root."
@@ -365,6 +369,10 @@
    "level": 7,
    "description": "SQL injection attempt."
   },
+  "31104": {
+   "level": 6,
+   "description": "Common web attack."
+  },
   "31106": {
    "level": 6,
    "description": "A web attack returned code 200 (success)."
@@ -449,6 +457,10 @@
    "level": 12,
    "description": "Administrators Group Changed"
   },
+  "60179": {
+   "level": 10,
+   "description": "Remote Desktop Users Group Changed"
+  },
   "60204": {
    "level": 10,
    "description": "Multiple Windows Logon Failures"
@@ -504,6 +516,10 @@
   "65057": {
    "level": 3,
    "description": "GCP logging sink deleted."
+  },
+  "65061": {
+   "level": 3,
+   "description": "GCP storage bucket permissions modified."
   },
   "65070": {
    "level": 3,
@@ -693,6 +709,10 @@
    "level": 14,
    "description": "Powershell script used \"Invoke-command\" cmdlet to execute code on remote computer"
   },
+  "91824": {
+   "level": 4,
+   "description": "Powershell collected clipboard data"
+  },
   "91837": {
    "level": 4,
    "description": "Powershell executed \"Get-Content -Stream or Invoke-Expresion\". Possible string execution as code"
@@ -721,9 +741,21 @@
    "level": 12,
    "description": "Windows Defender real time monitoring was disabled by Powershell command"
   },
+  "92009": {
+   "level": 13,
+   "description": "Windows Defender Intrusion prevention system was disabled by Powershell command"
+  },
+  "92012": {
+   "level": 13,
+   "description": "Windows Defender Controlled folder access was disabled by Powershell command"
+  },
   "92024": {
    "level": 14,
    "description": "Powershell used to copy SAM hive from VSS"
+  },
+  "92026": {
+   "level": 14,
+   "description": "Reg.exe used to dump SAM hive"
   },
   "92029": {
    "level": 6,
@@ -745,13 +777,25 @@
    "level": 15,
    "description": "Office application started mshta.exe and executed scripting command"
   },
+  "92050": {
+   "level": 12,
+   "description": "Office application invoked Verclsid.exe, possible COM payload execution"
+  },
   "92055": {
    "level": 12,
    "description": "Known auto-elevated utility $(win.eventdata.originalFileName) may have been used to bypass UAC"
   },
+  "92056": {
+   "level": 14,
+   "description": "Powershell process invoked known auto-elevated utility $(win.eventdata.originalFileName), may have been used to bypass UAC"
+  },
   "92057": {
    "level": 12,
    "description": "Powershell.exe spawned a powershell process which executed a base64 encoded command"
+  },
+  "92062": {
+   "level": 14,
+   "description": "Powershell launched with a $(win.eventdata.integrityLevel) integrity level by $(win.eventdata.parentImage)"
   },
   "92065": {
    "level": 6,
@@ -821,6 +865,14 @@
    "level": 9,
    "description": "Powershell process created executable file in AppData temp folder"
   },
+  "92207": {
+   "level": 12,
+   "description": "Executable file dropped in Users\\Public folder"
+  },
+  "92210": {
+   "level": 6,
+   "description": "Suspicious file compression activity in Users\\Public folder"
+  },
   "92212": {
    "level": 14,
    "description": "Suspicious file compression activity by powershell: $(win.eventdata.targetFilename)"
@@ -853,6 +905,14 @@
    "level": 6,
    "description": "Modified registry key associated to UAC bypass by auto-elevated processes"
   },
+  "92305": {
+   "level": 12,
+   "description": "Command interpreter added to registry key associated to UAC bypass by auto-elevated processes"
+  },
+  "92306": {
+   "level": 12,
+   "description": "$(win.eventdata.image) added to the registry a subkey associated with UAC bypass by auto-elevated processes"
+  },
   "92307": {
    "level": 3,
    "description": "Evidence of new service creation found in registry under $(win.eventdata.targetObject) binary is: $(win.eventdata.details)"
@@ -860,6 +920,10 @@
   "92400": {
    "level": 12,
    "description": "Possible code injection on explorer.exe by $(win.eventdata.sourceImage)"
+  },
+  "92403": {
+   "level": 12,
+   "description": "Local Security Authority Subsystem Service (LSASS) process was accessed by $(win.eventdata.sourceImage), possible code injection for credential dumping"
   },
   "92602": {
    "level": 12,
@@ -893,6 +957,10 @@
    "level": 12,
    "description": "Lsass process was accessed by $(win.eventdata.sourceImage) with read permissions, possible credential dump"
   },
+  "92910": {
+   "level": 12,
+   "description": "Explorer process was accessed by $(win.eventdata.sourceImage), possible process injection"
+  },
   "99503": {
    "level": 6,
    "description": "MS Graph message: The alert/incident has not been resolved and is not a false positive."
@@ -905,6 +973,14 @@
    "level": 12,
    "description": "MS Graph message: Indicators that the system is performing data exfiltration have been detected. This alert usually originates from common malware and threats, rather than APT activity. Check the system for signs of infection."
   },
+  "99567": {
+   "level": 13,
+   "description": "MS Graph message: Indicators that the system is performing data exfiltration have been detected. This alert may be indicative of an APT."
+  },
+  "99586": {
+   "level": 15,
+   "description": "MS Graph message: Indicators that the system is performing data exfiltration have been detected. This alert is very likely to indicate an APT."
+  },
   "99594": {
    "level": 15,
    "description": "MS Graph message: Indicators that the system is infected with ransomware have been detected. Requires immediate action."
@@ -912,6 +988,10 @@
   "99855": {
    "level": 12,
    "description": "AWS Security Hub - Amazon S3 general purpose bucket permits public read access."
+  },
+  "99856": {
+   "level": 12,
+   "description": "AWS Security Hub - Amazon S3 general purpose bucket permits public write access."
   }
  }
 }

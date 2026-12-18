@@ -54,13 +54,14 @@ C; one-off paste or forum post → D/F. Internal Wazuh sightings of confirmed at
 
 Hash values (trivial for attacker to change) < IP addresses < Domain names < Network/host
 artifacts < Tools < TTPs (hardest to change). Prefer recommending detections on
-artifacts/TTPs; treat IP blocks as short-lived (24h–7d).
+artifacts/TTPs; treat IP blocks as short-lived (24h–7d). Wazuh blocks don't expire on their own,
+so give the review date in the recommendation.
 
 ## Verdict per indicator
 
 | Verdict | Criteria | Recommendation |
 |---|---|---|
-| malicious | ≥ 1 reliable (A/B) source rates malicious, or confirmed internal attack | block (time-bound), hunt for other sightings |
+| malicious | ≥ 1 reliable (A/B) source rates malicious, or confirmed internal attack | block (with a review date), hunt for other sightings |
 | suspicious | only C/D sources, or behaviour-only | watch; include in detection review |
 | benign | known CDN / cloud provider / business partner with clean history | do not block; note shared-infrastructure risk |
 | unknown | no data | rely on behavioural evidence |
@@ -70,8 +71,9 @@ blocking them can cause outages; state this explicitly.
 
 ## Output
 
-- `add_entities` updating each indicator's `enrichment`: verdict, sources with Admiralty
-  grade, first/last seen internally, internal host count, TLP.
+- `add_entities` for indicators not yet on the case, with `enrichment`: verdict, sources with
+  Admiralty grade, first/last seen internally, internal host count, TLP. `add_entities` skips an
+  entity the case already has, so for existing indicators put the same data in the finding.
 - `add_finding` titled `IOC enrichment` with the per-indicator table and recommendation.
   standard_refs: `NIST-CSF-2:ID.RA`, `NIST-CSF-2:DE.AE`.
 - `update_case` confidence if intelligence materially changes it.

@@ -24,6 +24,9 @@ Recovery.
 - Never target protected assets (listed in the case constraints / org policy, e.g.
   agent `000` — the Wazuh manager, domain controllers, the platform itself). If the
   attacker is on a protected asset, propose human escalation via a finding instead.
+- Targets must come from the case's Wazuh alerts (source IP, agent id, username). A target
+  the alerts don't contain can't run autonomously, and an IP target must be a single address:
+  ranges and hostnames are refused, internal addresses go to a human.
 - Check `list_actions(case_id)` first — don't re-propose actions already pending or
   executed. Then check the endpoint state: `wazuh_check_blocked_ip` (already blocked?),
   `check_agent_health` (a disconnected agent can't run active response, so escalate
@@ -79,9 +82,9 @@ Residual risk: <what remains>
 
 ```
 propose_action(case_id="INC-0042", type="block_ip", target="203.0.113.7",
-  params={"ip_address": "203.0.113.7", "all_agents": true, "duration": "24h"},
+  params={"ip_address": "203.0.113.7", "agent_id": "001"},
   confidence=0.92,
-  rationale="38 SSH failures (rules 5716, 5763) then rule 5715 success on web-01; IP rated malicious (B2). Risk 3.1 low: reversible 1, asset 5, impact 2, blast 3, conf-penalty 0.8.")
+  rationale="38 SSH failures (rules 5716, 5763) then rule 5715 success on web-01; IP rated malicious (B2). Risk 2.5 low: reversible 1, asset 5, impact 2, blast 3, conf-penalty 0.8.")
 ```
 
 See `containment-playbooks` for exact params per action type.
@@ -91,5 +94,5 @@ See `containment-playbooks` for exact params per action type.
 - One `propose_action` per action.
 - `add_finding` titled `Response plan` with the structure above.
   standard_refs: `NIST-800-61r3`, `NIST-CSF-2:RS.MI`, `SANS-PICERL:Containment`.
-- `update_case(status="investigating")` if not already; the platform moves it to
-  `contained` after verified execution.
+- `update_case(status="investigating")` if not already. The platform verifies each executed
+  action; the responder sets `contained` once all of them are verified.

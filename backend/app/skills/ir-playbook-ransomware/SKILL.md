@@ -63,10 +63,10 @@ the owner before acting and tune the rule.
 | Situation | Proposal |
 |---|---|
 | Encryption active on a host | `propose_action(type="isolate_host", target=<id>, params={"agent_id": <id>})` with confidence ≥ 0.9 — first action |
-| Encrypting process identified | `propose_action(type="kill_process", params={"agent_id": <id>, "process_id": <pid>})` |
-| Ransomware binary on disk | `propose_action(type="quarantine_file", params={"agent_id": <id>, "file_path": <path>})` |
-| Account used to spread | `propose_action(type="disable_user", params={"agent_id": <id>, "username": <user>})` |
-| C2 / exfil destinations | `propose_action(type="block_ip", params={"ip_address": <ip>, "all_agents": true})` |
+| Encrypting process identified | `propose_action(type="kill_process", target=<pid>, params={"agent_id": <id>, "process_id": <pid>})` |
+| Ransomware binary on disk | `propose_action(type="quarantine_file", target=<path>, params={"agent_id": <id>, "file_path": <path>})` |
+| Account used to spread | `propose_action(type="disable_user", target=<user>, params={"agent_id": <id>, "username": <user>})` |
+| C2 / exfil destinations | `propose_action(type="block_ip", target=<ip>, params={"ip_address": <ip>, "all_agents": true})` |
 
 Isolation defaults to supervised; flag urgency in the rationale so approvers act within minutes. Check
 `wazuh_check_agent_isolation` before re-proposing. Do **not** propose restarting encrypted hosts (memory evidence

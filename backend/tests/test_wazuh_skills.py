@@ -18,7 +18,9 @@ from app.swarm.mcp import is_action_tool
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SKILLS_DIR = ROOT / "backend" / "app" / "skills"
 REFS = json.loads((pathlib.Path(__file__).parent / "fixtures" / "wazuh_rule_refs.json").read_text())["rules"]
-CITE = re.compile(r"(?<!custom )\brules?\s+(\d{3,6}(?:\s*(?:,|and|or|/)\s*\d{3,6})*)", re.I)
+# A list may annotate each ID, e.g. "rules 92212 (L14), 92210 (L6)": the parenthetical must not end the list.
+_ANNOT = r"(?:\s*\([^)\n]{0,30}\))?"
+CITE = re.compile(rf"(?<!custom )\brules?\s+(\d{{3,6}}{_ANNOT}(?:\s*(?:,|and|or|/)\s*\d{{3,6}}{_ANNOT})*)", re.I)
 LEVEL = re.compile(r"(?<!custom )\brule\s+(\d{3,6})\b(?:(?!\brules?\b)[^.\n|]){0,30}?\blevel\s+(\d{1,2})\b", re.I)
 ALWAYS = {"skills", "handoff_to_agent"}
 
@@ -31,7 +33,7 @@ def test_cited_rule_ids_exist_in_official_ruleset():
     unknown = {}
     for path in _md_files():
         for m in CITE.finditer(path.read_text()):
-            for rid in re.findall(r"\d{3,6}", m.group(1)):
+            for rid in re.findall(r"\d{3,6}", re.sub(r"\([^)]*\)", "", m.group(1))):
                 if int(rid) >= 100000:
                     continue  # custom range must be written as "custom rule N" (checked below)
                 if rid not in REFS:
@@ -78,7 +80,7 @@ def test_mcp_read_tools_all_have_an_owner():
     names = [t["name"] for t in (tools if isinstance(tools, list) else tools["tools"])]
     granted = {t for a in AGENTS for t in a["tools"]}
     read = [n for n in names if not is_action_tool(n)]
-    assert len(names) == 55
+    assert len(names) == 56  # v5.2.0, single-cluster (list_wazuh_clusters only exists in multi-cluster mode)
     assert not [n for n in read if n not in granted], "unowned MCP tools"
     assert not [t for t in granted if is_action_tool(t)], "agents must never hold state-changing tools"
 

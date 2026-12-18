@@ -94,7 +94,7 @@ Never dismiss as noise:
 
 ## Routing after triage
 
-- FP / noise → `update_case(status="false_positive")` with a finding explaining why.
+- FP / noise → `add_finding` titled "Likely false positive" explaining why, and lower the case confidence with `update_case(confidence=...)`. Only a human can set `false_positive` or `closed`.
 - Real but single-event, low severity → keep `triage`, hand to `correlation`.
 - Medium+ or any multi-entity activity → `correlation`.
 - External indicator present → mention for `threat-intel` in the handoff.

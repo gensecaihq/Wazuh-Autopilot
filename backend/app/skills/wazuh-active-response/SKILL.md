@@ -30,8 +30,8 @@ This skill explains what happens underneath so plans are realistic and verificat
 | Platform action | MCP tool | AR command | Stock script? | Rollback |
 |---|---|---|---|---|
 | block_ip | wazuh_block_ip | `!firewall-drop` (`-srcip`) on one agent or `all_agents` | Yes | wazuh_firewall_allow — per agent; needs an undo script configured on the MCP server |
-| firewall_drop | wazuh_firewall_drop | `!firewall-drop` | Yes | wazuh_firewall_allow |
-| host_deny | wazuh_host_deny | `!host-deny` (adds to `/etc/hosts.deny`, Linux) | Yes | wazuh_host_allow |
+| firewall_drop | wazuh_firewall_drop | `!firewall-drop` | Yes | wazuh_firewall_allow — needs an undo script |
+| host_deny | wazuh_host_deny | `!host-deny` (adds to `/etc/hosts.deny`, Linux) | Yes | wazuh_host_allow — needs an undo script |
 | disable_user | wazuh_disable_user | `!disable-account` | Yes (Linux) | wazuh_enable_user |
 | isolate_host | wazuh_isolate_host | `!host-isolation` | **No — custom script required** | wazuh_unisolate_host |
 | kill_process | wazuh_kill_process | `!kill-process` (PID) | **No — custom script required** | None |
@@ -39,14 +39,22 @@ This skill explains what happens underneath so plans are realistic and verificat
 | restart_wazuh | wazuh_restart | Wazuh API restart of agent or manager | n/a | n/a |
 | active_response | wazuh_active_response | Allowlisted command names only | Depends | Depends |
 
+The commands above are Wazuh 4.x. On Wazuh 5.x the server writes a response request instead
+(`block-ip`, `block-ip-all`, `disable-account`, `isolate-host`, `kill-process`, `quarantine-file`) that the
+administrator must map to an active response; only `block-ip` and `disable-account` are stock, and
+firewall_drop / host_deny both become `block-ip`. The disable-account script refuses `root`.
+
 If the org hasn't deployed the custom scripts, isolate/kill/quarantine will be "dispatched" and do
 nothing. Say so in the plan and prefer actions with stock scripts, or recommend a manual step.
 
 ## Blast radius
 
-- `block_ip` with no agent means `all_agents=true`: fleet-wide and permanent. Name the agents that
-  actually see the attacker (from the alerts) instead, unless the IP is confirmed malicious and
-  internet-only. Fleet-wide blocks can only be rolled back agent by agent.
+- `block_ip` needs an `agent_id`; a proposal with neither `agent_id` nor `"all_agents": true` is
+  refused. Fleet-wide (`all_agents`) is permanent, always needs a human approver, and the MCP server
+  only allows it with `WAZUH_ALLOW_FLEET_AR=true`. Name the agents that actually see the attacker
+  (from the alerts) instead, unless the IP is confirmed malicious and internet-only. Fleet-wide
+  blocks can only be rolled back agent by agent.
+- Don't pass `duration`: blocks are permanent until removed and the server refuses a timed block.
 - Never target the manager (agent `000`) — the MCP server refuses it by default.
 - Protected targets (policy) are refused before execution; don't propose them.
 - Isolation cuts the host off except for the manager: confirm the business owner impact first.
@@ -74,6 +82,8 @@ The `wazuh_check_*` tools **infer** state; they are not live host queries:
 
 Unblock evidence: rule 602 / rule 652 (level 3, "Host Unblocked by firewall-drop Active Response").
 rule 658 (level 5) means the AR was activated but may not have had an effect — treat as **not verified**.
+On Wazuh 5.x the checks read the `wazuh-active-responses` data stream rather than alerts and
+report `matching_responses` and `pending_requests` (queued, not yet picked up by the agent).
 No AR alert at all usually means the script didn't run (missing script, agent offline, AR disabled).
 
 Report verification as verified / not verified / inconclusive with the evidence, never as "done"

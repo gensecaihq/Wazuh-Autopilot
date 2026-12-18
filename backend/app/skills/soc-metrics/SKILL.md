@@ -22,6 +22,8 @@ and always show the trend and the sample size.
 | MTTC — mean time to contain | time to stop the harm | case created → containment verified |
 | MTTR — mean time to respond/resolve | time to close out | case created → resolved/closed |
 
+`search_cases` only covers the last 14 days, so say so when a monthly figure is built from it.
+
 Report **median and p90** alongside the mean — a few long incidents skew means. MTTD
 requires an incident timeline; mark it "n/a" where the start of malicious activity is
 unknown.

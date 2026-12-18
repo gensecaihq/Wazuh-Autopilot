@@ -21,31 +21,38 @@ agent-side requirements work.
 
 | Type | Executor tool (not callable by agents) | `params` for propose_action | Verify (read-only) | Rollback | D3FEND |
 |---|---|---|---|---|---|
-| block_ip | wazuh_block_ip | `ip_address` + (`agent_id`, or none for fleet-wide) | wazuh_check_blocked_ip | wazuh_firewall_allow (per agent only) | D3-ITF Inbound Traffic Filtering |
-| firewall_drop | wazuh_firewall_drop | `ip_address` (sent as `src_ip`), `agent_id` | wazuh_check_blocked_ip | wazuh_firewall_allow | D3-ITF Inbound Traffic Filtering |
-| host_deny | wazuh_host_deny | `ip_address` (sent as `src_ip`), `agent_id` | wazuh_check_blocked_ip | wazuh_host_allow | D3-ITF Inbound Traffic Filtering |
+| block_ip | wazuh_block_ip | `ip_address` + `agent_id` (or `all_agents: true` for fleet-wide) | wazuh_check_blocked_ip | wazuh_firewall_allow (per agent only) | D3-ITF Inbound Traffic Filtering |
+| firewall_drop | wazuh_firewall_drop | `ip_address` (sent as `src_ip`), `agent_id` | wazuh_check_blocked_ip | wazuh_firewall_allow (needs an undo script) | D3-ITF Inbound Traffic Filtering |
+| host_deny | wazuh_host_deny | `ip_address` (sent as `src_ip`), `agent_id` | wazuh_check_blocked_ip | wazuh_host_allow (needs an undo script) | D3-ITF Inbound Traffic Filtering |
 | isolate_host | wazuh_isolate_host | `agent_id` | wazuh_check_agent_isolation | wazuh_unisolate_host | D3-NI Network Isolation |
 | kill_process | wazuh_kill_process | `agent_id` + `process_id` (a PID; names are not accepted) | wazuh_check_process | none (process gone) | D3-PT Process Termination |
 | disable_user | wazuh_disable_user | `agent_id`, `username` | wazuh_check_user_status | wazuh_enable_user | D3-AL Account Locking |
 | quarantine_file | wazuh_quarantine_file | `agent_id`, `file_path` | wazuh_check_file_quarantine | wazuh_restore_file | D3-FEV File Eviction |
 | active_response | wazuh_active_response | `agent_id`, `command` (+ `parameters`) | depends on command | depends on command | none |
-| restart_wazuh | wazuh_restart | `agent_id`, or `target: "manager"` | check_agent_health | none | none |
+| restart_wazuh | wazuh_restart | `agent_id`, or no params with `target="manager"` | check_agent_health | none | none |
+
+The IP for block_ip / firewall_drop / host_deny must be one address. CIDR ranges and
+hostnames are refused, and an internal or non-public address always goes to a human.
+Autonomous execution also needs the target (IP, agent, user) to appear in the case's own
+Wazuh alerts; anything else waits for approval.
 
 Before proposing, check the current state with the read-only tools: is the IP already
 blocked (`wazuh_check_blocked_ip`)? Is the agent connected (`check_agent_health`)? A
 disconnected agent can't run AR, so propose nothing it can't execute. Say so and escalate.
 
 Outbound C2 blocking maps to D3-OTF Outbound Traffic Filtering; say so in the rationale
-when the blocked IP is a C2 destination rather than an inbound attacker.
+when the blocked IP is a C2 destination rather than an inbound attacker. A C2 destination is
+usually not a source IP in the case's alerts, so expect that block to wait for a human.
 
 ## When to use
 
 **block_ip** — external attacker IP (brute force, exploitation, scanning with success
 risk). Through the Wazuh MCP Server the block is **permanent until removed**: there is
 no timeout. Undoing it needs `wazuh_firewall_allow` per agent plus an undo script the
-operator has deployed. Put the intended review time in the rationale. Omitting
-`agent_id` blocks fleet-wide, which can't be rolled back automatically, so prefer the
-affected agent unless the whole internet-facing fleet is under attack. Never block
+operator has deployed. Put the intended review time in the rationale. A block
+needs an `agent_id`. Fleet-wide needs an explicit `"all_agents": true`, always goes to a
+human, and can't be rolled back automatically, so prefer the affected agent unless the
+whole internet-facing fleet is under attack. Never block
 internal infrastructure IPs (DNS, proxies, NAT gateways): it blocks everyone behind them.
 Beware shared cloud/CDN IPs.
 

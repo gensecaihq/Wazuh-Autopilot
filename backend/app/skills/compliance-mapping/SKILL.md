@@ -18,7 +18,7 @@ and gaps; you don't certify compliance.
 | Need | Tool |
 |---|---|
 | Framework check | `run_compliance_check(framework="PCI-DSS", agent_id=...)`; `framework` is one of PCI-DSS, HIPAA, SOX, GDPR, NIST, ISO27001; omit `agent_id` for the whole environment |
-| CIS benchmark / SCA results per agent | `get_sca_policy_checks(agent_id)` |
+| CIS benchmark / SCA results per agent | `get_sca_policy_checks(agent_id, policy_id)`; both required, policy ID from `run_compliance_check` or `sca.policy_id` in SCA alerts |
 | ISO 27001 posture | `get_iso27001_dashboard` |
 | ISO 27001 gaps | `get_iso27001_gap_analysis` |
 | One ISO control | `get_iso27001_control_detail(control_id="A.8.16")` |

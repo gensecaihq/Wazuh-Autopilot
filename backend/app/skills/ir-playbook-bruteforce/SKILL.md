@@ -67,11 +67,11 @@ first with `wazuh_check_blocked_ip` so you don't propose a duplicate block.
 |---|---|
 | External source, failures only | `propose_action(type="block_ip", target=<ip>, params={"ip_address": <ip>, "agent_id": <target agent>})` — low risk, reversible (D3-ITF) |
 | Same source hitting many hosts | `block_ip` with `params={"ip_address": <ip>, "all_agents": true}` — say "fleet-wide" in the rationale |
-| Linux SSH target, per-host deny | `propose_action(type="host_deny", params={"agent_id": <id>, "ip_address": <ip>})` |
-| Firewall drop on one host | `propose_action(type="firewall_drop", params={"agent_id": <id>, "ip_address": <ip>})` |
+| Linux SSH target, per-host deny | `propose_action(type="host_deny", target=<ip>, params={"agent_id": <id>, "ip_address": <ip>})` |
+| Firewall drop on one host | `propose_action(type="firewall_drop", target=<ip>, params={"agent_id": <id>, "ip_address": <ip>})` |
 | **Login succeeded** with an attacked account | `propose_action(type="disable_user", target=<user>, params={"agent_id": <id>, "username": <user>})` (D3-AL, high risk → supervised) |
 | Hands-on-keyboard after login | `propose_action(type="isolate_host", target=<id>, params={"agent_id": <id>})` (D3-NI, high risk) |
-| Malicious process started post-login | `propose_action(type="kill_process", params={"agent_id": <id>, "process_id": <pid>})` after evidence capture |
+| Malicious process started post-login | `propose_action(type="kill_process", target=<pid>, params={"agent_id": <id>, "process_id": <pid>})` after evidence capture |
 
 Order: block the source first; disable accounts only with evidence of success; isolate only with evidence
 of compromise. Protected hosts/users are refused by policy. Rate limiting, MFA and password resets are human

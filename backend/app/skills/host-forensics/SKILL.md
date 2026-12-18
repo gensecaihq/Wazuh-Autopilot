@@ -30,8 +30,9 @@ reports. Be explicit about that limitation in findings.
    (rules 550, 553, 554; registry rules 594, 598, 750, 752), rootcheck
    (rule 510; rule 513 Windows malware), SCA (rule 19011 check passed → failed) and audit
    events for persistence evidence. Load `wazuh-fim-investigation` and `wazuh-malware-detection` for detail.
-7. `get_wazuh_vulnerabilities(agent_id)` and `get_sca_policy_checks(agent_id)` — the likely
-   way in (unpatched service, weak configuration) matters for eradication.
+7. `get_wazuh_vulnerabilities(agent_id)` and `get_sca_policy_checks(agent_id, policy_id)` (policy ID
+   from `sca.policy_id` in the agent's SCA alerts) — the likely way in (unpatched service, weak
+   configuration) matters for eradication.
 
 ## Suspicious process heuristics
 

@@ -10,7 +10,8 @@ metadata:
 ---
 # Wazuh Windows and Sysmon
 
-Windows logs reach Wazuh through the EventChannel collector and are decoded as JSON under `data.win.*`.
+Windows logs reach Wazuh through the EventChannel collector and are decoded by the built-in
+`windows_eventchannel` decoder into `data.win.*`.
 Security-log rules live in the `windows_security` group; Sysmon rules in the `sysmon` group.
 
 ## Field paths

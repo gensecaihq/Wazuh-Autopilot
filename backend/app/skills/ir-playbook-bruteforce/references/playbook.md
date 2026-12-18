@@ -1115,7 +1115,7 @@ implementation:
   firewall_rule:
     action: drop
     source_ip: ${source_ip}
-    duration: 86400  # 24 hours
+    # no duration: blocks sent through the Wazuh MCP server are permanent until rolled back
     protocol: all
     log: true
 
@@ -1125,8 +1125,8 @@ implementation:
     - monitor_for_evasion_attempts
 
   rollback:
-    - automatic_after: 24h
-    - manual_extension: authorized_personnel_only
+    - review_after: 24h  # put the review time in the propose_action rationale
+    - removal: human-approved rollback (wazuh_firewall_allow + operator undo script)
 ```
 
 #### Option 2: Rate Limiting (Very Low Risk)

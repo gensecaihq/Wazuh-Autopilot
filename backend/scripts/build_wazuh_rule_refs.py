@@ -16,14 +16,16 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent.parent
 SKILLS = HERE / "app" / "skills"
 OUT = HERE / "tests" / "fixtures" / "wazuh_rule_refs.json"
-CITE = re.compile(r"(?<!custom )\brules?\s+(\d{3,6}(?:\s*(?:,|and|or|/)\s*\d{3,6})*)", re.I)
+# Same pattern as tests/test_wazuh_skills.py: a list may annotate each ID, e.g. "rules 92212 (L14), 92210 (L6)".
+_ANNOT = r"(?:\s*\([^)\n]{0,30}\))?"
+CITE = re.compile(rf"(?<!custom )\brules?\s+(\d{{3,6}}{_ANNOT}(?:\s*(?:,|and|or|/)\s*\d{{3,6}}{_ANNOT})*)", re.I)
 
 
 def cited_ids() -> set[str]:
     ids: set[str] = set()
     for path in SKILLS.rglob("*.md"):
         for m in CITE.finditer(path.read_text()):
-            ids.update(re.findall(r"\d{3,6}", m.group(1)))
+            ids.update(re.findall(r"\d{3,6}", re.sub(r"\([^)]*\)", "", m.group(1))))
     return {i for i in ids if int(i) < 100000}
 
 

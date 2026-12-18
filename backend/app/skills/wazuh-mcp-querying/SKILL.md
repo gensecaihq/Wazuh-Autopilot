@@ -10,7 +10,7 @@ metadata:
 ---
 # Wazuh MCP Querying
 
-Every agent reads Wazuh only through the Wazuh MCP Server (gensecaihq/Wazuh-MCP-Server v4.3.0).
+Every agent reads Wazuh only through the Wazuh MCP Server (gensecaihq/Wazuh-MCP-Server v5.2.0).
 You hold a subset of its tools — the ones in your tool list. This skill is reference knowledge:
 use the tools **you hold**; for anything else, hand off to the agent that owns it.
 
@@ -38,8 +38,9 @@ throughput), not per-agent logcollector counters — read it that way.
 
 ## Parameter syntax and pitfalls
 
-- **Level**: a string. `"10"` means level 10 only in some filters; use `"10+"` for "10 and above".
-  Invalid formats come back as an error, not an empty result.
+- **Level**: a string threshold. `"10"` and `"10+"` both mean "level 10 and above"; there is no
+  exact-level filter, so filter by `rule_id` when you need one rule. Invalid formats come back as an
+  error, not an empty result.
 - **Time**: `timestamp_start` / `timestamp_end` accept ISO 8601 (`2026-09-23T10:00:00Z`) or relative
   date math (`now-24h`, `now-7d`, `now-15m`). `search_security_events` and the summary/pattern
   tools take an enum `time_range` (`1h`, `6h`, `12h`, `1d`, `24h`, `7d`, `30d`) instead.

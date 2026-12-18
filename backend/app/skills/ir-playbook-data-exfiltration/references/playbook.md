@@ -1966,11 +1966,12 @@ implementation:
     direction: outbound
     log: true
 
-  duration: permanent OR 24_hours (for investigation)
+  duration: permanent until rolled back (Wazuh MCP blocks have no timeout; note a review time)
 
 approval_required:
   - IF reputation = "unknown" AND destination_type = "legitimate_service"
-  - ELSE: auto-approved
+  - ELSE: decided by the autonomy policy (a destination IP that isn't a source IP in the
+    case's Wazuh alerts, or any fleet-wide block, goes to a human)
 
 notification:
   - SOC lead

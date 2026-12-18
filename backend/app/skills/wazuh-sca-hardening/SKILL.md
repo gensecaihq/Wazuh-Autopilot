@@ -10,7 +10,7 @@ metadata:
 ---
 # Wazuh SCA Hardening
 
-Wazuh SCA runs policy files (mostly CIS Benchmarks: `cis_ubuntu22-04`, `cis_win2022`, `cis_rhel9`, …) on
+Wazuh SCA runs policy files (mostly CIS Benchmarks: `cis_ubuntu22-04`, `cis_win2022`, `cis_rhel9_linux`, …) on
 each agent and reports each check as **passed**, **failed** or **not applicable**, plus an overall score.
 
 ## SCA rules (stock ruleset, group `sca`)
@@ -42,8 +42,9 @@ enabling root SSH login). Treat regressions on servers as potential incidents, n
 
 ## Getting the data
 
-- Current state: `get_sca_policy_checks agent_id="<id>"` (optionally `policy_id`) — returns checks with
-  result, rationale and remediation.
+- Current state: `get_sca_policy_checks agent_id="<id>" policy_id="<policy>"` — both are required.
+  Take the policy ID from `sca.policy_id` in the agent's SCA alerts (or from `run_compliance_check` if you
+  hold it). Returns checks with result, rationale and remediation.
 - Changes over time: `get_wazuh_alerts rule_groups=["sca"] agent_id="<id>" timestamp_start="now-7d"`;
   regressions only: filter the `rule_id` parameter on rule 19011.
 - Fleet view: iterate agents from `get_wazuh_agents status="active"` — keep it to the in-scope set

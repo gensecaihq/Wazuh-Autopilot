@@ -27,7 +27,7 @@ swarm stops when the work is done.
 | Action executed by platform, needs on-host verification | `responder` |
 | Repeated FPs, missed detection, new TTP seen | `detection-engineer` |
 | Control failure, audit question, regulated asset involved | `compliance` |
-| Case closed, or a report is requested | `reporting` |
+| Case resolved, or a report is requested | `reporting` |
 | Proactive hypothesis, no active alert | `threat-hunter` |
 | Agents disconnected, log sources silent, event queue full (rules 203, 204), manager or cluster errors: anything that means Wazuh may not be seeing activity | `platform-engineer` |
 
@@ -38,7 +38,7 @@ sudden drop in alert volume, or in running agents, is itself a reason to dispatc
 
 Default reactive path: triage → correlation → investigation → (threat-intel as needed)
 → response-planner → responder → reporting. Skip stages that add nothing (e.g. a
-low-severity FP closed at triage goes straight to done).
+low-severity likely FP recorded at triage goes straight to done; a human closes it).
 
 ## Before handing off
 
@@ -66,7 +66,7 @@ refer to alert ids and extracted entities instead.
 
 Stop the swarm (do not hand off again) when any of these is true:
 
-- Case resolved as false positive with a recorded finding.
+- Triage recorded a likely-false-positive finding (a human sets `false_positive`).
 - Actions have been proposed and are awaiting human approval (the platform resumes later).
 - The same agent would be called a third time for the same case in this run.
 - Two consecutive handoffs produced no new finding or state change.
@@ -80,13 +80,14 @@ listing stages run, open questions, and what a human should look at.
 - Keep a mental ledger: agent → task. Don't ask an agent to redo a task it just returned.
 - A→B→A ping-pong on the same question means the question is under-specified: rewrite
   `needed` more narrowly or stop and escalate to a human.
-- Let the working agents set case status (triage, correlation, investigation and
-  response-planner hold `update_case`; you don't). Read progress from `get_case` and
+- Let the working agents set case status (the specialists from triage through responder
+  hold `update_case`; you don't). Read progress from `get_case` and
   `list_actions` before dispatching again.
 
 ## Status lifecycle (set by the specialists)
 
 `open → triage → investigating → contained → resolved → closed`, or `false_positive`.
+Agents go up to `resolved`; only a human sets `closed` or `false_positive`.
 `contained` is set only once the responder has verified the actions. If a case looks
 stuck, hand it to the agent that owns the next stage rather than changing it yourself.
 

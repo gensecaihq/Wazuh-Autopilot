@@ -28,7 +28,7 @@ front), quantify, and translate technical risk into business impact.
 
 | Need | Source |
 |---|---|
-| Cases in period | `search_cases(query="", status=...)` then `get_case` for top items |
+| Cases in period | `search_cases(query="", status=...)` then `get_case` for top items. It returns at most 10 cases from the last 14 days, so filter by status and say when a count is capped |
 | Actions | `list_actions(case_id)` for major cases |
 | Alert volume | `get_wazuh_alert_summary`, `get_wazuh_weekly_stats` |
 | Top threats | `get_top_security_threats` |

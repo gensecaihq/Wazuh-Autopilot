@@ -61,7 +61,7 @@ with no business need for high DNS volume; departing-employee account.
 5. Insider vs external changes the path: insider → HR/legal, preserve evidence quietly; external → active intrusion.
    `add_finding` with evidence and a containment **recommendation to response-planner**.
 
-Decision tree: sanctioned destination → likely FP (confirm with owner, tune, close); unsanctioned, small, no sensitive
+Decision tree: sanctioned destination → likely FP (confirm with owner, tune, record it for a human to close); unsanctioned, small, no sensitive
 paths → medium; sensitive paths or > 1 GB finished → high; ongoing or preceded by intrusion → critical, contain now;
 DNS tunnelling confirmed → critical regardless of volume (implies malware/C2).
 
@@ -73,11 +73,11 @@ Evidence before disruption: connections, process list and file hashes must alrea
 | Situation | Proposal |
 |---|---|
 | Transfer ongoing to external IP | `propose_action(type="block_ip", target=<dest ip>, params={"ip_address": <dest ip>, "agent_id": <host>})` (D3-ITF/D3-OTF) |
-| Per-host firewall drop | `propose_action(type="firewall_drop", params={"agent_id": <host>, "ip_address": <ip>})` |
-| Exfil tool running | `propose_action(type="kill_process", params={"agent_id": <host>, "process_id": <pid>})` |
-| Staged archive on disk | `propose_action(type="quarantine_file", params={"agent_id": <host>, "file_path": <path>})` (D3-FEV) |
-| Compromised or malicious account | `propose_action(type="disable_user", params={"agent_id": <host>, "username": <user>})` |
-| Active intrusion with exfil | `propose_action(type="isolate_host", params={"agent_id": <host>})` (high risk; supervised) |
+| Per-host firewall drop | `propose_action(type="firewall_drop", target=<ip>, params={"agent_id": <host>, "ip_address": <ip>})` |
+| Exfil tool running | `propose_action(type="kill_process", target=<pid>, params={"agent_id": <host>, "process_id": <pid>})` |
+| Staged archive on disk | `propose_action(type="quarantine_file", target=<path>, params={"agent_id": <host>, "file_path": <path>})` (D3-FEV) |
+| Compromised or malicious account | `propose_action(type="disable_user", target=<user>, params={"agent_id": <host>, "username": <user>})` |
+| Active intrusion with exfil | `propose_action(type="isolate_host", target=<host>, params={"agent_id": <host>})` (high risk; supervised) |
 
 DNS-tunnel domains and cloud buckets can't be blocked by Wazuh active response — record them with `add_finding`
 for the network/cloud team (DNS sinkhole, bucket policy, CASB).

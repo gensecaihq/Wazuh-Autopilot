@@ -53,18 +53,18 @@ access; Run-key write by PowerShell.
    (rule 60228). Fleet: `search_security_events` for the same command-line pattern, hash or domain — phishing
    usually hits several users. URLs/domains/hashes → hand off to threat-intel.
 5. `add_entities` (host with `agent_id`, user, process + command line, URLs/IPs, dropped files/hashes), `link_mitre`,
-   `update_case` (benign admin automation → close as FP and tune; download/execute → high; credential access,
+   `update_case` (benign admin automation → likely-FP finding for a human to close, and tune; download/execute → high; credential access,
    defence tampering or confirmed C2 → critical). `add_finding` with a containment **recommendation to response-planner**.
 
 ## 3. Response (response-planner)
 
 | Situation | Proposal |
 |---|---|
-| Malicious PowerShell still running | `propose_action(type="kill_process", params={"agent_id": <id>, "process_id": <pid>})` after the command line is recorded |
-| Download/C2 destination | `propose_action(type="block_ip", params={"ip_address": <ip>, "agent_id": <id>})`; campaign → `"all_agents": true` |
-| Dropped payload | `propose_action(type="quarantine_file", params={"agent_id": <id>, "file_path": <path>})` |
-| Credential access or confirmed C2 | `propose_action(type="isolate_host", params={"agent_id": <id>})` (supervised) |
-| Compromised user account | `propose_action(type="disable_user", params={"agent_id": <id>, "username": <user>})` |
+| Malicious PowerShell still running | `propose_action(type="kill_process", target=<pid>, params={"agent_id": <id>, "process_id": <pid>})` after the command line is recorded |
+| Download/C2 destination | `propose_action(type="block_ip", target=<ip>, params={"ip_address": <ip>, "agent_id": <id>})`; campaign → `"all_agents": true` |
+| Dropped payload | `propose_action(type="quarantine_file", target=<path>, params={"agent_id": <id>, "file_path": <path>})` |
+| Credential access or confirmed C2 | `propose_action(type="isolate_host", target=<id>, params={"agent_id": <id>})` (supervised) |
+| Compromised user account | `propose_action(type="disable_user", target=<user>, params={"agent_id": <id>, "username": <user>})` |
 
 Check `wazuh_check_process` / `wazuh_check_blocked_ip` first to avoid duplicates. Proxy/URL blocking, mailbox purge
 and Defender re-enablement are human tasks — record them with `add_finding`.

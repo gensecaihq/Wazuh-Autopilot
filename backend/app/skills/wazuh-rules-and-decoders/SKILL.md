@@ -37,7 +37,7 @@ Wazuh 4.14 ruleset.
 |---|---|---|
 | 0 | Ignored / grouping rule, no alert | Never alerts; used as parents and for suppression |
 | 2–4 | System notifications, low-relevance errors, successful events | Context only |
-| 5–7 | User-generated errors, "bad word" matches, first-time or low-impact events | Watch for patterns |
+| 5–7 | User-generated errors, low-relevance attacks, "bad word" matches | Watch for patterns |
 | 8–10 | First-time-seen events, repeated errors, possible attacks | Triage |
 | 11–12 | Integrity/important security events | Prioritize |
 | 13–15 | High-importance events, attacks with high likelihood of success | Immediate |
@@ -53,7 +53,7 @@ then success) matter more — see severity-scoring.
   - `if_sid` — child of a parent rule (refines it, e.g. rule 60122 (level 5) is a child of rule 60105).
   - `if_matched_sid` + `frequency` + `timeframe` — N matches of a rule within T seconds.
     For example, rule 5712 (level 10) fires when rule 5710 matches 8 times in 120 seconds with
-    `same_source_ip`; rule 5720 (level 10) does the same for rule 5716; and rule 40111 (level 10) fires on 12
+    `same_source_ip`; rule 5720 (level 10) fires on 8 matches of rule 5716 from the same source; and rule 40111 (level 10) fires on 12
     `authentication_failed` group matches from the same source within 160 seconds, across services.
   - `same_source_ip`, `same_user`, `different_*` — scoping of the correlation.
   - `ignore` — suppression window after firing (so one burst yields one composite alert).
@@ -75,8 +75,9 @@ actually see (see mitre-attack-mapping). Many rules have no mapping.
 
 - Decoders extract fields; if a field you expect is missing, the decoder didn't parse it (different log
   format, custom application) — the rule may still have matched on `full_log`.
-- JSON-emitting sources (Windows EventChannel, cloud integrations, Suricata) use the `json` decoder:
-  fields keep their source names (`data.win.eventdata.targetUserName`, `data.aws.eventName`).
+- JSON-emitting sources (cloud integrations, Suricata, VirusTotal, vulnerability detector) use the `json`
+  decoder; Windows EventChannel has its own built-in `windows_eventchannel` decoder. Either way fields keep
+  their source names (`data.win.eventdata.targetUserName`, `data.aws.eventName`).
 
 ## Custom rules and tuning
 

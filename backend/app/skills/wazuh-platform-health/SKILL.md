@@ -18,7 +18,8 @@ the gaps.
 
 1. **Connectivity to Wazuh**: `validate_wazuh_connection`. If it fails, stop and open a critical case —
    nothing else is trustworthy.
-2. **Manager / cluster**: `get_wazuh_cluster_health`, `get_wazuh_cluster_nodes`, `list_wazuh_clusters`.
+2. **Manager / cluster**: `get_wazuh_cluster_health`, `get_wazuh_cluster_nodes`, and `list_wazuh_clusters`
+   when the MCP server runs in multi-cluster mode (the tool doesn't exist otherwise).
    Any node disconnected or out of sync → high.
 3. **Agent fleet**: `get_wazuh_agents status="disconnected"`, `status="never_connected"`,
    `status="pending"`; `get_wazuh_running_agents` for the active count. Compare with the previous run

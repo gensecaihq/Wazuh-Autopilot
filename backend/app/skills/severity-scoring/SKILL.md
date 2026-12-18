@@ -81,7 +81,8 @@ reasoning without explanation.
 
 ## Output
 
-- `update_case(case_id, severity=..., confidence=...)`.
+- `update_case(case_id, severity=..., confidence=...)`. The platform refuses a severity below
+  that of the case's own Wazuh alerts; if you think it's lower, keep it and say why in the finding.
 - `add_finding` titled `Severity rationale` containing the factor table with scores,
   the computed score, overrides applied, priority, and confidence reasoning.
   standard_refs: `NIST-800-61r3`.

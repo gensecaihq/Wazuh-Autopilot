@@ -64,11 +64,11 @@ Check state first (`wazuh_check_user_status`, `wazuh_check_process`), then propo
 
 | Situation | Proposal |
 |---|---|
-| Compromised local account used to escalate | `propose_action(type="disable_user", params={"agent_id": <host>, "username": <user>})` (D3-AL) |
-| Root shell / exploit process running | `propose_action(type="kill_process", params={"agent_id": <host>, "process_id": <pid>})` (D3-PT) after evidence |
-| Dropped exploit or malicious SUID binary | `propose_action(type="quarantine_file", params={"agent_id": <host>, "file_path": <path>})` (D3-FEV) |
-| Confirmed root compromise | `propose_action(type="isolate_host", params={"agent_id": <host>})` (D3-NI; supervised) |
-| External C2 from the host | `propose_action(type="block_ip", params={"ip_address": <c2>, "agent_id": <host>})` |
+| Compromised local account used to escalate | `propose_action(type="disable_user", target=<user>, params={"agent_id": <host>, "username": <user>})` (D3-AL) |
+| Root shell / exploit process running | `propose_action(type="kill_process", target=<pid>, params={"agent_id": <host>, "process_id": <pid>})` (D3-PT) after evidence |
+| Dropped exploit or malicious SUID binary | `propose_action(type="quarantine_file", target=<path>, params={"agent_id": <host>, "file_path": <path>})` (D3-FEV) |
+| Confirmed root compromise | `propose_action(type="isolate_host", target=<host>, params={"agent_id": <host>})` (D3-NI; supervised) |
+| External C2 from the host | `propose_action(type="block_ip", target=<c2>, params={"ip_address": <c2>, "agent_id": <host>})` |
 
 Order: capture process tree and hashes → isolate (if root compromise) → kill → quarantine → disable account.
 Never target `root`/`Administrator` (protected); record credential resets for humans with `add_finding`.

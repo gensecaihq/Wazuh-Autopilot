@@ -58,7 +58,8 @@ evidence supports it; otherwise `observed`. Loopback is never an attacker.
 
 ## Caps and dedup
 
-- Max 50 entities per type per update; dedupe by (type, value).
+- Max 50 entities per type per case (the platform drops the rest); dedupe by (type, value).
+  `add_entities` skips a (type, value) the case already has, so it can't update enrichment.
 - Keep counts in `enrichment.count` and first/last seen timestamps when known.
 
 ## Entity object
