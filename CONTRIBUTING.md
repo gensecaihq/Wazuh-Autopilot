@@ -39,7 +39,7 @@ When reporting bugs, please include:
 
 4. **Test your changes**
    ```bash
-   cd backend && pytest -q      # backend suite (41 tests)
+   cd backend && pytest -q      # backend suite (72 tests)
    cd ../ui && npm run build    # type-checks and builds the UI
    ```
 
@@ -139,13 +139,6 @@ Wazuh-Autopilot/
 
 - Strict mode; types in `ui/src/api/types.ts` mirror `docs/API.md`
 
-### Shell Scripts
-
-- Use `#!/usr/bin/env bash`
-- Include `set -euo pipefail`
-- Add color-coded logging
-- Provide user feedback
-
 ### Documentation
 
 - Use clear, concise language
@@ -155,8 +148,8 @@ Wazuh-Autopilot/
 
 ## Release Process
 
-1. Update version numbers in relevant files
-2. Update CHANGELOG (if maintained)
+1. Bump the version in `backend/app/config.py`, `ui/package.json` and the image tags in `docker-compose.yml` / `docker-compose.demo.yml`
+2. Move the `[Unreleased]` entries in `CHANGELOG.md` under the new version
 3. Create a GitHub release with release notes
 4. Tag the release
 

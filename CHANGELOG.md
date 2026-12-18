@@ -7,6 +7,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-19
+
+Wazuh MCP Server 5.2.0 and Strands 1.70 compatibility, plus a tighter line between what the model proposes and what the platform decides. Drop-in upgrade from 3.0: no schema migration, and existing settings are kept. Behaviour changes to check before upgrading: `block_ip` without an `agent_id` is now refused instead of going fleet-wide, autonomous actions need their target in the case's Wazuh alerts, and agents can no longer close cases.
+
+### Fixed
+- **Actions failed against a production Wazuh MCP Server 5.x.** With `ENVIRONMENT=production` the server refuses write tools without `confirm=true`, and the executor never sent it. Every action and rollback call now carries it. It is added only by the executor, after policy and approval.
+- **Verification could mark a failed action `verified`.** The parser didn't know the 5.x check fields (`isolation_confirmed`, `likely_disabled`) and fell back to keyword matching, which read "not disabled" as success. It now reads only each check tool's structured field and reports anything else as inconclusive.
+- **The poller dropped alerts during bursts.** The server returns the newest alerts first, capped at the page size, and the cursor jumped past whatever didn't fit. The poller now pages back with `timestamp_end` until it reaches the cursor.
+- **An action could execute twice**, for example a supervised approval and a manual `/execute` landing together. Execution now claims the action with an atomic status update.
+- **Policy is re-checked at execution time.** Switching to `observe`, disabling an action type or protecting a target now also stops actions already waiting in the approval queue.
+- **`block_ip` without an `agent_id` no longer goes fleet-wide.** Fleet-wide needs an explicit `"all_agents": true`, is rated high risk and always needs a human.
+- `kill_process` sends `process_id` as an integer, as the server schema requires.
+- Agents can't set platform-reserved params (`_dry_run` and other underscore keys) on proposals. Malformed proposals (missing `agent_id`, PID and so on) are refused when proposed, so the agent can correct them.
+- The `response-planning` skill example passed a `duration`, which the server refuses.
+- **Claude models failed with a 400 on `temperature`.** Claude 4.7+ models and Anthropic API version `2026-10-21` (`anthropic` SDK 2.x, pulled in by Strands 1.70) reject sampling parameters. They're no longer sent to any Claude model on any provider.
+- **Evals broke on strands-agents-evals 1.14** for any case with two expected tools or strings, because 1.14 rejects duplicate evaluator names. Evaluators are now named per check.
+- Concurrent runs could collide on case numbers (`max+1` against a unique column). Cases are now inserted in a savepoint and retried.
+- A Swarm/Graph run that ended `INTERRUPTED` or stopped early was recorded as completed. Only `COMPLETED` counts as success now.
+- The alert marker around untrusted alert text was fixed, so an alert could close it early. It is now random per run.
+- Proposals from concurrent runs could overshoot the hourly autonomous budget. Proposal evaluation is now serialized.
+- Protected usernames were matched case-sensitively (`administrator` slipped past `Administrator`).
+
+### Changed
+- Wazuh MCP Server compatibility updated to **v5.2.0** (56 tools; Wazuh 4.8–4.14 and 5.0). The new `get_agent_packages` tool is granted to the vulnerability manager and the DFIR investigator.
+- `mock-wazuh` tracks v5.2.0: it enforces `confirm=true` on write tools (`MOCK_REQUIRE_CONFIRM`), returns the real `wazuh_check_user_status` fields and adds `get_agent_packages`.
+- New end-to-end test that runs the executor through the real Strands MCP client against `mock-wazuh`.
+- **Strands upgrade**: `strands-agents` 1.70.0, `strands-agents-evals` 1.14.0, `mcp` 2.3. The agents' MCP client reconnects automatically (`auto_reconnect`).
+- **Autonomous actions must be grounded in Wazuh data.** Besides the model's confidence, autonomous execution now needs the target in a structured field of the case's own Wazuh alerts (source IP, agent ID, user). IP targets must be a single address: ranges and hostnames are refused, and internal addresses always go to a human. Protected hostnames also cover the agent IDs Wazuh reports for them.
+- **Agents can't close cases.** `closed` and `false_positive` are human-only, and severity can't drop below the rule-derived severity of the case's alerts. The alert-triage and swarm-coordination skills say so.
+- Agents' MCP tools are also filtered on the server's `readOnlyHint` annotations, so a new write tool is withheld even if its name doesn't start with `wazuh_`.
+- Eval cases can assert what must not happen (`forbidden_tools`, `forbidden_contains`, `forbidden_targets`) and the exact action proposed (`expected_actions`). The built-in suites use them, including a prompt-injection containment case.
+- Runs record each agent's model ID and a hash of its system prompt and skills.
+- Removed stale Finder duplicate files (`* 2.py`, `* 2.tsx`, empty `* 2` skill folders).
+
+### Skills
+- Audited all 37 skills against the platform rules and Wazuh MCP Server 5.2.0. Removed instructions that agents can't follow: closing cases or marking them false positive, timed IP blocks (`duration`, auto-expiry), auto-approval branches, and a bogus `restart_wazuh` target param. Every `propose_action` example now passes a `target`.
+- Corrected tool usage: `get_sca_policy_checks` needs `policy_id`, alert `level` is a threshold, `get_wazuh_critical_vulnerabilities` returns Critical only, `list_wazuh_clusters` exists only in multi-cluster mode, `search_cases` covers 14 days and returns at most 10.
+- Corrected Wazuh facts: Windows EventChannel uses the `windows_eventchannel` decoder, Defender detections are rules 62113 and 62122 (group `windows_defender`), VirusTotal fields are under `data.virustotal`, rule 5720 has no timeframe, and 5.x active-response checks read the `wazuh-active-responses` data stream.
+- The rule-citation check now covers annotated lists like `rules 92212 (L14), 92210 (L6)`. It previously stopped at the first ID, so 20 cited IDs went unchecked (all were correct). 248 cited rules are now verified against the official v4.14.8 ruleset.
+
+### Docs
+- README screenshots, and docs re-checked against the code: API routes and shapes (missing reports and detections routes, eval run fields, settings fields), agent tab names, mock-wazuh behaviour and campaign rules, test count, release steps. SECURITY.md lists 3.1.x as the supported line.
+
 ## [3.0.0] - 2026-09-24
 
 Wazuh Autopilot is now a Strands Agents platform. This is a breaking change: the Node Runtime Service and its installer are gone.
@@ -390,7 +433,9 @@ Wazuh Autopilot is now a Strands Agents platform. This is a breaking change: the
   - Responder Agent
   - Reporting Agent
 
-[Unreleased]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v2.4.3...HEAD
+[Unreleased]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.1.0...HEAD
+[3.1.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.0.0...v3.1.0
+[3.0.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v1.0.0...v3.0.0
 [2.4.3]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v2.4.2...v2.4.3
 [2.4.2]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v2.4.0...v2.4.2
 [2.4.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v2.3.0...v2.4.0

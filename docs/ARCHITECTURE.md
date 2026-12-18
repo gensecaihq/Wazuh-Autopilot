@@ -8,7 +8,7 @@ Wazuh Autopilot is one Python service (FastAPI + [Strands Agents](https://strand
      │               │  ingestion ──► incidents ──► orchestrator ──► Strands Swarm / Graph          │
      ▼               │  (poll/webhook)   (grouping)     (worker pool)    13 agents, 37 skills        │
  Wazuh MCP Server ◄──┼── agents' MCP client (read + wazuh_check_* only)          │ propose_action     │
-  (55 tools)    ◄──┐ │                                                         ▼                    │
+  (56 tools)    ◄──┐ │                                                         ▼                    │
                    └─┼── executor ◄── approved ◄── autonomy policy ◄── action proposals             │
                      │      │ verify · rollback          ▲ humans (approvals queue, RBAC)            │
                      │      ▼                            │                                          │

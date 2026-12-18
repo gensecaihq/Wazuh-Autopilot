@@ -28,7 +28,7 @@ Stop it with `docker compose -f docker-compose.yml -f docker-compose.demo.yml do
 
 ## First production install
 
-Prerequisites: Docker with Compose v2.24+, a [Wazuh MCP Server](https://github.com/gensecaihq/Wazuh-MCP-Server) v4.3.0 reachable from the host, and a model provider.
+Prerequisites: Docker with Compose v2.24+, a [Wazuh MCP Server](https://github.com/gensecaihq/Wazuh-MCP-Server) v5.2.0 reachable from the host, and a model provider.
 
 ```bash
 cp .env.example .env

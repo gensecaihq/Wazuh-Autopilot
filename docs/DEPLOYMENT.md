@@ -7,7 +7,7 @@ Wazuh Autopilot ships as one image (UI built in) plus Postgres. For a first look
 | | |
 |---|---|
 | Host | Linux or macOS with Docker and Compose v2.24+; 2 vCPU / 2 GB RAM for the platform (more for local models) |
-| Wazuh | [Wazuh MCP Server](https://github.com/gensecaihq/Wazuh-MCP-Server) v4.3.0 reachable from the container ([MCP_INTEGRATION.md](MCP_INTEGRATION.md)) |
+| Wazuh | [Wazuh MCP Server](https://github.com/gensecaihq/Wazuh-MCP-Server) v5.2.0 reachable from the container ([MCP_INTEGRATION.md](MCP_INTEGRATION.md)) |
 | Model | Bedrock, Anthropic, OpenAI-compatible, NVIDIA NIM, vLLM, LiteLLM or Ollama ([MODEL_PROVIDERS.md](MODEL_PROVIDERS.md)) |
 
 ## Install

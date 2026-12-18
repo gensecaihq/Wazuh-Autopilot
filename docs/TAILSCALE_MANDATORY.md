@@ -50,7 +50,7 @@ sudo tailscale up --advertise-tags=tag:mcp         # MCP host
 
 ### 4. Point Autopilot at the tailnet address
 
-Set **Settings → Wazuh MCP → MCP server base URL** (or `WAZUH_MCP_URL` in `.env` before first boot) to the MagicDNS name, e.g. `https://wazuh-mcp.your-tailnet.ts.net:3000`, then click **Test connection**.
+Set **Settings → Wazuh MCP → Base URL** (or `WAZUH_MCP_URL` in `.env` before first boot) to the MagicDNS name, e.g. `https://wazuh-mcp.your-tailnet.ts.net:3000`, then click **Test connection**.
 
 ## Verifying
 

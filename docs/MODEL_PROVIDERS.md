@@ -1,6 +1,6 @@
 # Model Providers
 
-The swarm-wide default model is set in **Settings → Models** (or seeded from `MODEL_PROVIDER` / `MODEL_ID` / `MODEL_BASE_URL` / `MODEL_API_KEY`). Any agent can override it on its **Config** tab, for example a small local model for triage and a frontier model for investigation and response planning. **Test model** sends a one-line prompt through the configured provider.
+The swarm-wide default model is set in **Settings → Models** (or seeded from `MODEL_PROVIDER` / `MODEL_ID` / `MODEL_BASE_URL` / `MODEL_API_KEY`). Any agent can override it on its **Configuration** tab, for example a small local model for triage and a frontier model for investigation and response planning. **Test model** sends a one-line prompt through the configured provider.
 
 | Provider | Fields | Notes |
 |---|---|---|
@@ -12,6 +12,10 @@ The swarm-wide default model is set in **Settings → Models** (or seeded from `
 | **LiteLLM** | model ID, optional base URL, API key | SDK routing (`bedrock/…`, `azure/…`, `vertex_ai/…`) or a LiteLLM proxy |
 | **Ollama** | base URL, model ID, context window | Local and air-gapped (details below) |
 | **Demo** | none | Scripted and deterministic. For demos and CI; no reasoning |
+
+**Temperature and Claude.** Claude 4.7 and later models, and every request on Anthropic API version `2026-10-21` (the `anthropic` 2.x SDK), reject `temperature`, `top_p` and `top_k` with a 400 error. Autopilot doesn't send them to any model whose ID contains `claude`, on any provider (Bedrock, Anthropic, LiteLLM, OpenAI-compatible). The temperature setting still applies to other models.
+
+Each run records the model ID and a hash of every agent's system prompt and skills on its root span (`agents` attribute). If two runs behave differently, that shows whether the configuration changed.
 
 Pricing fields (USD per million input/output tokens) drive the cost figures in Runs, Agent Health and the Command Center.
 

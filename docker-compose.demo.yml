@@ -24,7 +24,7 @@ services:
 
   mock-wazuh:
     build: ./mock-wazuh
-    image: wazuh-autopilot-mock-wazuh:3.0.0
+    image: wazuh-autopilot-mock-wazuh:3.1.0
     restart: unless-stopped
     environment:
       MOCK_API_KEY: wazuh_demo_key

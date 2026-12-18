@@ -9,7 +9,7 @@ name: wazuh-autopilot
 services:
   autopilot:
     build: .
-    image: wazuh-autopilot:3.0.0
+    image: wazuh-autopilot:3.1.0
     restart: unless-stopped
     env_file: [.env]
     environment:
