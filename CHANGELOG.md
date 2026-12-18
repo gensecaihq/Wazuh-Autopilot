@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-12-19
+
+### Security
+- Updated `react-router-dom` to 7.18.8 for GHSA-2rq8-3rm6-2w8f and GHSA-qhgm-jj2j-75wj (high). Both affect server-side rendering and the turbo-stream deserializer, which the console doesn't use, but 3.1.0 failed the CI audit on them.
+
 ## [3.1.0] - 2026-12-19
 
 Wazuh MCP Server 5.2.0 and Strands 1.70 compatibility, plus a tighter line between what the model proposes and what the platform decides. Drop-in upgrade from 3.0: no schema migration, and existing settings are kept. Behaviour changes to check before upgrading: `block_ip` without an `agent_id` is now refused instead of going fleet-wide, autonomous actions need their target in the case's Wazuh alerts, and agents can no longer close cases.
@@ -433,7 +438,8 @@ Wazuh Autopilot is now a Strands Agents platform. This is a breaking change: the
   - Responder Agent
   - Reporting Agent
 
-[Unreleased]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.1.1...HEAD
+[3.1.1]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v1.0.0...v3.0.0
 [2.4.3]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v2.4.2...v2.4.3
