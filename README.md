@@ -10,7 +10,6 @@
   <a href="https://github.com/alokemajumder/Wazuh-Autopilot/releases"><img src="https://img.shields.io/github/v/release/alokemajumder/Wazuh-Autopilot?color=2ea44f&label=release&style=flat-square" alt="Release"/></a>
   <a href="https://github.com/alokemajumder/Wazuh-Autopilot/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License: MIT"/></a>
   <a href="https://github.com/alokemajumder/Wazuh-Autopilot/actions"><img src="https://img.shields.io/github/actions/workflow/status/alokemajumder/Wazuh-Autopilot/ci.yml?label=CI&style=flat-square" alt="CI"/></a>
-  <img src="https://img.shields.io/badge/tests-72%20passing-2ea44f?style=flat-square" alt="Tests"/>
   <a href="https://github.com/alokemajumder/Wazuh-Autopilot/stargazers"><img src="https://img.shields.io/github/stars/alokemajumder/Wazuh-Autopilot?style=social" alt="Stars"/></a>
 </p>
 
