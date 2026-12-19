@@ -9,7 +9,7 @@ description = "Agentic SOC platform for Wazuh: a Strands Agents swarm that triag
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-authors = [{ name = "GenSecAI" }]
+authors = [{ name = "Aloke Majumder", email = "hello@alokemajumder.com" }]
 keywords = ["wazuh", "soc", "siem", "security", "agents", "strands", "mcp", "incident-response"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
@@ -46,7 +46,8 @@ postgres = ["psycopg[binary]>=3.2"]
 wazuh-autopilot = "wazuh_autopilot.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/alokemajumder/Wazuh-Autopilot"
+Homepage = "https://wazuhautopilot.alokemajumder.com"
+Repository = "https://github.com/alokemajumder/Wazuh-Autopilot"
 Documentation = "https://github.com/alokemajumder/Wazuh-Autopilot/tree/main/docs"
 Changelog = "https://github.com/alokemajumder/Wazuh-Autopilot/blob/main/CHANGELOG.md"
 Issues = "https://github.com/alokemajumder/Wazuh-Autopilot/issues"

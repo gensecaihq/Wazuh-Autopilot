@@ -4,6 +4,8 @@
 
 <h3>An agentic SOC for Wazuh, built on Strands Agents. A 13-agent swarm triages, investigates and responds through the Wazuh MCP Server, and humans stay in control.</h3>
 
+<p><a href="https://wazuhautopilot.alokemajumder.com"><b>wazuhautopilot.alokemajumder.com</b></a> · docs, guides and how to contribute</p>
+
 <p>
   <a href="https://github.com/alokemajumder/Wazuh-Autopilot/releases"><img src="https://img.shields.io/github/v/release/alokemajumder/Wazuh-Autopilot?color=2ea44f&label=release&style=flat-square" alt="Release"/></a>
   <a href="https://github.com/alokemajumder/Wazuh-Autopilot/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License: MIT"/></a>
