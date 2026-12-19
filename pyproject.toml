@@ -46,10 +46,10 @@ postgres = ["psycopg[binary]>=3.2"]
 wazuh-autopilot = "wazuh_autopilot.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/gensecaihq/Wazuh-Autopilot"
-Documentation = "https://github.com/gensecaihq/Wazuh-Autopilot/tree/main/docs"
-Changelog = "https://github.com/gensecaihq/Wazuh-Autopilot/blob/main/CHANGELOG.md"
-Issues = "https://github.com/gensecaihq/Wazuh-Autopilot/issues"
+Homepage = "https://github.com/alokemajumder/Wazuh-Autopilot"
+Documentation = "https://github.com/alokemajumder/Wazuh-Autopilot/tree/main/docs"
+Changelog = "https://github.com/alokemajumder/Wazuh-Autopilot/blob/main/CHANGELOG.md"
+Issues = "https://github.com/alokemajumder/Wazuh-Autopilot/issues"
 
 [tool.hatch.version]
 path = "backend/wazuh_autopilot/config.py"
@@ -64,11 +64,11 @@ path = "README.md"
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '(src="|!\[[^\]]*\]\()(docs/images/)'
-replacement = '\1https://raw.githubusercontent.com/gensecaihq/Wazuh-Autopilot/main/\2'
+replacement = '\1https://raw.githubusercontent.com/alokemajumder/Wazuh-Autopilot/main/\2'
 
 [[tool.hatch.metadata.hooks.fancy-pypi-readme.substitutions]]
 pattern = '\]\((?!https?://|#|mailto:)([^)\s]+)\)'
-replacement = '](https://github.com/gensecaihq/Wazuh-Autopilot/blob/main/\1)'
+replacement = '](https://github.com/alokemajumder/Wazuh-Autopilot/blob/main/\1)'
 
 [tool.hatch.build]
 exclude = ["**/__pycache__", "**/*.pyc"]

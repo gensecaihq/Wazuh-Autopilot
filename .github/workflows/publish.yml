@@ -2,7 +2,7 @@
 # Wazuh Autopilot - publish to PyPI
 # Runs when a GitHub release is published. Uses PyPI trusted publishing (OIDC):
 # no API token is stored in the repo. The PyPI project trusts this file
-# (publish.yml) in the "pypi" environment of gensecaihq/Wazuh-Autopilot.
+# (publish.yml) in the "pypi" environment of alokemajumder/Wazuh-Autopilot.
 # Pushes, PRs and manual runs build and check the package without publishing.
 # =============================================================================
 
