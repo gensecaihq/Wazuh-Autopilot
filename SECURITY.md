@@ -68,7 +68,7 @@ Security updates are released as patch versions (e.g., 2.0.1, 2.0.2).
 
 Subscribe to releases to receive notifications:
 - Watch this repository with "Releases only"
-- Check the [Releases](https://github.com/gensecaihq/Wazuh-Autopilot/releases) page
+- Check the [Releases](https://github.com/alokemajumder/Wazuh-Autopilot/releases) page
 
 ## Acknowledgments
 

@@ -24,7 +24,7 @@ When reporting bugs, please include:
 
 1. **Fork the repository**
    ```bash
-   git clone https://github.com/gensecaihq/Wazuh-Autopilot.git
+   git clone https://github.com/alokemajumder/Wazuh-Autopilot.git
    ```
 
 2. **Create a feature branch**
@@ -82,7 +82,7 @@ feat: Add Teams integration support
 ### Local Development
 
 ```bash
-git clone https://github.com/gensecaihq/Wazuh-Autopilot.git
+git clone https://github.com/alokemajumder/Wazuh-Autopilot.git
 cd Wazuh-Autopilot
 
 # backend

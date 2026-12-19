@@ -3,7 +3,7 @@
 ## Demo (5 minutes, no Wazuh or LLM needed)
 
 ```bash
-git clone https://github.com/gensecaihq/Wazuh-Autopilot.git && cd Wazuh-Autopilot
+git clone https://github.com/alokemajumder/Wazuh-Autopilot.git && cd Wazuh-Autopilot
 docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
 ```
 

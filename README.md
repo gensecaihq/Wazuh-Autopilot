@@ -5,11 +5,11 @@
 <h3>An agentic SOC for Wazuh, built on Strands Agents. A 13-agent swarm triages, investigates and responds through the Wazuh MCP Server, and humans stay in control.</h3>
 
 <p>
-  <a href="https://github.com/gensecaihq/Wazuh-Autopilot/releases"><img src="https://img.shields.io/github/v/release/gensecaihq/Wazuh-Autopilot?color=2ea44f&label=release&style=flat-square" alt="Release"/></a>
-  <a href="https://github.com/gensecaihq/Wazuh-Autopilot/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License: MIT"/></a>
-  <a href="https://github.com/gensecaihq/Wazuh-Autopilot/actions"><img src="https://img.shields.io/github/actions/workflow/status/gensecaihq/Wazuh-Autopilot/ci.yml?label=CI&style=flat-square" alt="CI"/></a>
+  <a href="https://github.com/alokemajumder/Wazuh-Autopilot/releases"><img src="https://img.shields.io/github/v/release/alokemajumder/Wazuh-Autopilot?color=2ea44f&label=release&style=flat-square" alt="Release"/></a>
+  <a href="https://github.com/alokemajumder/Wazuh-Autopilot/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="License: MIT"/></a>
+  <a href="https://github.com/alokemajumder/Wazuh-Autopilot/actions"><img src="https://img.shields.io/github/actions/workflow/status/alokemajumder/Wazuh-Autopilot/ci.yml?label=CI&style=flat-square" alt="CI"/></a>
   <img src="https://img.shields.io/badge/tests-72%20passing-2ea44f?style=flat-square" alt="Tests"/>
-  <a href="https://github.com/gensecaihq/Wazuh-Autopilot/stargazers"><img src="https://img.shields.io/github/stars/gensecaihq/Wazuh-Autopilot?style=social" alt="Stars"/></a>
+  <a href="https://github.com/alokemajumder/Wazuh-Autopilot/stargazers"><img src="https://img.shields.io/github/stars/alokemajumder/Wazuh-Autopilot?style=social" alt="Stars"/></a>
 </p>
 
 <p>
@@ -43,7 +43,7 @@ Wazuh Autopilot is a self-hosted platform that works your Wazuh alerts with a sw
 ## Quick start
 
 ```bash
-git clone https://github.com/gensecaihq/Wazuh-Autopilot.git && cd Wazuh-Autopilot
+git clone https://github.com/alokemajumder/Wazuh-Autopilot.git && cd Wazuh-Autopilot
 docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
 open http://localhost:8480     # admin@autopilot.local / Autopilot!2026
 ```
@@ -150,7 +150,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). The PyPI package is `strands-agents`: `p
 
 ## Acknowledgments
 
-Thanks to [**@idrone3d**](https://github.com/idrone3d) for thorough field testing on self-hosted hardware and the findings in [issue #33](https://github.com/gensecaihq/Wazuh-Autopilot/issues/33): idle inference cost from timer-driven agents, new alerts being grouped into closed cases, and proposals surviving expiry across restarts. The platform has no heartbeat polling: agents run on incidents, and the scheduled workflows (hunts, sweeps, briefings, platform-health checks; about a dozen runs a day by default) can be disabled or rescheduled in Workflows. It groups alerts only into open incidents and stores proposal expiry in the database.
+Thanks to [**@idrone3d**](https://github.com/idrone3d) for thorough field testing on self-hosted hardware and the findings in [issue #33](https://github.com/alokemajumder/Wazuh-Autopilot/issues/33): idle inference cost from timer-driven agents, new alerts being grouped into closed cases, and proposals surviving expiry across restarts. The platform has no heartbeat polling: agents run on incidents, and the scheduled workflows (hunts, sweeps, briefings, platform-health checks; about a dozen runs a day by default) can be disabled or rescheduled in Workflows. It groups alerts only into open incidents and stores proposal expiry in the database.
 
 ## Related projects
 

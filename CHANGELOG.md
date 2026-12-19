@@ -130,7 +130,7 @@ Wazuh Autopilot is now a Strands Agents platform. This is a breaking change: the
 ### Changed
 - **Wazuh MCP Server compatibility updated to v4.3.0 (55 tools)**: README, ARCHITECTURE, MCP_INTEGRATION (tool reference now lists all 55 tools, including the 19 action tools), TROUBLESHOOTING, the Hermes/NemoClaw profiles, and `policies/toolmap.yaml` all reflect v4.3.0 — 36 query tools (Alerts, Agents, Vulnerabilities, Security Analysis, Compliance, System) plus 9 active-response, 5 verification, and 5 rollback tools. Supersedes the earlier v4.2.1 / 48-tool references.
 - **OpenClaw compatibility corrected to v2026.7.1+**: prior docs stated a minimum of "v2026.7.3", a version that was never published (npm `latest` is `2026.7.1-2` as of 2026-08-06; `2026.7.2` exists only as beta). README, TROUBLESHOOTING, and AIR_GAPPED_DEPLOYMENT now state **v2026.7.1+ (tested with v2026.7.1-2)**; the earlier "Tested with OpenClaw v2026.7.3" changelog entry should be read as the 2026.7.1 stable line.
-- **Project renamed to Wazuh Autopilot**: the project is runtime-agnostic (OpenClaw, Hermes, NemoClaw), so the former "Wazuh OpenClaw Autopilot" name and repo references to `gensecaihq/Wazuh-Openclaw-Autopilot` are now "Wazuh Autopilot" / `gensecaihq/Wazuh-Autopilot` throughout docs, configs, and code (the npm package is now `wazuh-autopilot`).
+- **Project renamed to Wazuh Autopilot**: the project is runtime-agnostic (OpenClaw, Hermes, NemoClaw), so the former "Wazuh OpenClaw Autopilot" name and repo references to `gensecaihq/Wazuh-Openclaw-Autopilot` are now "Wazuh Autopilot" / `alokemajumder/Wazuh-Autopilot` throughout docs, configs, and code (the npm package is now `wazuh-autopilot`).
 - **KPI unit clarification (Issue #25)**: The reporting agent playbook now states explicitly that `GET /api/kpis` returns MTTx values in **seconds** (not minutes), with conversion guidance.
 - **Config consistency**: `firewall_drop`/`host_deny` added to the response-planner catalog and responder allowed-tools; policy-guard risk tiers/confidence/action-names aligned with `policy.yaml`; reporting-agent report types mapped to the runtime's accepted `store-report` types.
 - **Tests**: now **548 tests across 16 files, all passing** (added `audit-fixes.test.js` covering the CIDR matcher, protected-target deny-list, Slack context check, report-type path-traversal guard, and verification helper). `slack.test.js` no longer requires the optional `@slack/bolt` to be installed (lazy-loaded in `initSlack`).
@@ -459,17 +459,17 @@ Wazuh Autopilot is now a Strands Agents platform. This is a breaking change: the
   - Responder Agent
   - Reporting Agent
 
-[Unreleased]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.3.0...HEAD
-[3.3.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.2.0...v3.3.0
-[3.2.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.1.1...v3.2.0
-[3.1.1]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.1.0...v3.1.1
-[3.1.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.0.0...v3.1.0
-[3.0.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v1.0.0...v3.0.0
-[2.4.3]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v2.4.2...v2.4.3
-[2.4.2]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v2.4.0...v2.4.2
-[2.4.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v2.3.0...v2.4.0
-[2.3.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v2.2.0...v2.3.0
-[2.2.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v2.1.0...v2.2.0
-[2.1.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v2.0.0...v2.1.0
-[2.0.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v1.0.0...v2.0.0
-[1.0.0]: https://github.com/gensecaihq/Wazuh-Autopilot/releases/tag/v1.0.0
+[Unreleased]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v3.3.0...HEAD
+[3.3.0]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v3.2.0...v3.3.0
+[3.2.0]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v3.1.1...v3.2.0
+[3.1.1]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v3.1.0...v3.1.1
+[3.1.0]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v3.0.0...v3.1.0
+[3.0.0]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v1.0.0...v3.0.0
+[2.4.3]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v2.4.2...v2.4.3
+[2.4.2]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v2.4.0...v2.4.2
+[2.4.0]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v2.3.0...v2.4.0
+[2.3.0]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v2.2.0...v2.3.0
+[2.2.0]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v2.1.0...v2.2.0
+[2.1.0]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v2.0.0...v2.1.0
+[2.0.0]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v1.0.0...v2.0.0
+[1.0.0]: https://github.com/alokemajumder/Wazuh-Autopilot/releases/tag/v1.0.0
