@@ -3,7 +3,7 @@
 The skills cite Wazuh rule IDs as `rule 5712` / `rules 5710, 5712`. This script collects every cited ID and
 records its official level and description, so tests can check the skills without network access.
 
-    git clone --depth 1 --branch v4.14.8 --filter=blob:none --sparse https://github.com/wazuh/wazuh.git /tmp/wz
+    git clone --depth 1 --branch v4.14.11 --filter=blob:none --sparse https://github.com/wazuh/wazuh.git /tmp/wz
     git -C /tmp/wz sparse-checkout set ruleset/rules
     python scripts/build_wazuh_rule_refs.py /tmp/wz/ruleset/rules
 """
@@ -46,7 +46,7 @@ def main() -> None:
     if missing:
         sys.exit(f"skills cite rule IDs that don't exist in this ruleset: {missing}")
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"ruleset": "wazuh v4.14.8", "rules": {i: rules[i] for i in sorted(ids, key=int)}},
+    OUT.write_text(json.dumps({"ruleset": "wazuh v4.14.11", "rules": {i: rules[i] for i in sorted(ids, key=int)}},
                               indent=1) + "\n")
     print(f"wrote {len(ids)} rule references to {OUT}")
 

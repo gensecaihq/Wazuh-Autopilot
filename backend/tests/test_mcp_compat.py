@@ -42,7 +42,7 @@ def _labelled(label, data):
 
 # -- verification ---------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("action_type,payload,expected", [
-    # The real server's field names (v5.2.0). Before the fix, the two "not done" cases parsed as verified=True.
+    # The real server's field names (v5.2.x). Before the fix, the two "not done" cases parsed as verified=True.
     ("isolate_host", {"data": {"agent_id": "003", "status": "active", "isolation_confirmed": False,
                                "note": "Connection status is not a reliable isolation signal; host may not be isolated"}},
      False),

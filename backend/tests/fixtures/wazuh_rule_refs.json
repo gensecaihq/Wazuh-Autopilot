@@ -1,5 +1,5 @@
 {
- "ruleset": "wazuh v4.14.8",
+ "ruleset": "wazuh v4.14.11",
  "rules": {
   "202": {
    "level": 7,

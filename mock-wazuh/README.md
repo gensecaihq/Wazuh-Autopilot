@@ -1,6 +1,6 @@
 # Mock Wazuh MCP Server
 
-A demo stand-in for [alokemajumder/Wazuh-MCP-Server](https://github.com/alokemajumder/Wazuh-MCP-Server) v5.2.0. It exposes the same 56 tools (all but the multi-cluster-only `list_wazuh_clusters`; same names, descriptions and input schemas, copied from the real server), the same five MCP prompts, and the same auth flow. The data comes from a simulated Wazuh fleet instead of a real manager and indexer, so the platform can be demoed without a Wazuh deployment.
+A demo stand-in for [alokemajumder/Wazuh-MCP-Server](https://github.com/alokemajumder/Wazuh-MCP-Server) v5.2.4 (tools and schemas are the same across 5.2.x). It exposes the same 56 tools (all but the multi-cluster-only `list_wazuh_clusters`; same names, descriptions and input schemas, copied from the real server), the same five MCP prompts, and the same auth flow. The data comes from a simulated Wazuh fleet instead of a real manager and indexer, so the platform can be demoed without a Wazuh deployment.
 
 Don't point it at anything real. All indicators, reputations and compliance results are fictional.
 
@@ -10,7 +10,7 @@ Don't point it at anything real. All indicators, reputations and compliance resu
 |---|---|
 | `POST /mcp` | MCP Streamable HTTP. Requires `Authorization: Bearer <token>`, otherwise returns 401 |
 | `POST /auth/token` | `{"api_key": "..."}` → `{"access_token", "token_type": "bearer", "expires_in", "scope"}` |
-| `GET /health` | `{"status": "healthy", "version": "5.2.0-mock", ...}` |
+| `GET /health` | `{"status": "healthy", "version": "5.2.4-mock", ...}` |
 
 Results use the real server's format: one text content block containing `"<Label>:\n<json>"`, for example `Wazuh Alerts:\n{"data": {"affected_items": [...], "total_affected_items": n}}`. Validation errors come back with `isError: true` and an `Error: ...` message.
 

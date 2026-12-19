@@ -1,10 +1,10 @@
 # Wazuh MCP Server Integration
 
-Autopilot reaches Wazuh only through [alokemajumder/Wazuh-MCP-Server](https://github.com/alokemajumder/Wazuh-MCP-Server) v5.2.0 (Wazuh 4.8–4.14 and 5.0), over MCP Streamable HTTP at `<base>/mcp`.
+Autopilot reaches Wazuh only through [alokemajumder/Wazuh-MCP-Server](https://github.com/alokemajumder/Wazuh-MCP-Server) v5.2.x (Wazuh 4.8–4.14 and 5.0), over MCP Streamable HTTP at `<base>/mcp`. Tool names and input schemas are the same from 5.2.0 to 5.2.4, the latest. Run 5.2.2 or later: it fixes an unauthenticated denial of service ([GHSA-cmrq-72r4-6g34](https://github.com/alokemajumder/Wazuh-MCP-Server/security/advisories/GHSA-cmrq-72r4-6g34)).
 
 ## Connect
 
-1. Deploy the MCP server next to your Wazuh manager (see its README). For active response, give the key write scope:
+1. Deploy the MCP server next to your Wazuh manager (see its README). Since 5.2.3 the image is `ghcr.io/alokemajumder/wazuh-mcp-server` (`ghcr.io/gensecaihq/wazuh-mcp-server` stops at 5.2.2), and since 5.2.4 it's also on PyPI (`pip install wazuh-mcp-server`). For active response, give the key write scope:
    ```bash
    MCP_API_KEY_SCOPES="wazuh:read wazuh:write"
    ```

@@ -21,13 +21,13 @@ the attacker may have re-established access. Verify every executed action.
    check actually looks at. None of them read live host state, so treat a positive as strong
    evidence, not proof:
 
-| Action type | Check tool | What it inspects (Wazuh MCP Server v5.2.0, Wazuh 4.x) | Verified when |
+| Action type | Check tool | What it inspects (Wazuh MCP Server v5.2.x, Wazuh 4.x) | Verified when |
 |---|---|---|---|
 | block_ip / firewall_drop / host_deny | `wazuh_check_blocked_ip(ip_address, agent_id)` | active-response alerts (`rule.groups: active_response`) with `data.srcip` = IP in the last 24h, e.g. rule 651 "Host Blocked by firewall-drop Active Response" or rule 653 (host-deny) | `blocked: true` (`matching_alerts` > 0) |
 | isolate_host | `wazuh_check_agent_isolation(agent_id)` | a recent active-response alert mentioning isolation for the agent. Connection status is **not** a signal: an isolated host keeps its manager link | `isolation_confirmed: true` |
 | kill_process | `wazuh_check_process(agent_id, process_id)` | syscollector process inventory for that PID. Periodic, not live: compare `inventory_scan_time` to the execution time | `running: false` with a scan time **after** execution |
 | disable_user | `wazuh_check_user_status(agent_id, username)` | active-response alerts mentioning the user in the last 24h, classified disable/enable. A heuristic, not order-aware | `likely_disabled: true` |
-| quarantine_file | `wazuh_check_file_quarantine(agent_id, file_path)` | the latest FIM "deleted" alert (rule 553) for the exact path. Needs the path under FIM monitoring and the Indexer configured | `quarantined: true` |
+| quarantine_file | `wazuh_check_file_quarantine(agent_id, file_path)` | the latest FIM "deleted" alert (rule 553) for the exact path. Needs the path under FIM monitoring and the Indexer configured; without the Indexer the server refuses paths containing `, ; ( ) + &` | `quarantined: true` |
 | restart_wazuh | `check_agent_health(agent_id)` | agent status and last keepalive | agent active with a keepalive after execution |
 
    On Wazuh 5.x the check tools read the `wazuh-active-responses` data stream instead of

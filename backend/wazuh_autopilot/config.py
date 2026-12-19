@@ -10,7 +10,7 @@ import secrets
 from functools import lru_cache
 from pathlib import Path
 
-VERSION = "3.3.0"
+VERSION = "3.3.1"
 
 
 def _bool(name: str, default: bool = False) -> bool:

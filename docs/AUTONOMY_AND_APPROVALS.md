@@ -49,7 +49,7 @@ Also available:
 
 **Agent-side scripts.** `block_ip`, `firewall_drop`, `host_deny`, `disable_user` and `restart_wazuh` use stock Wazuh active-response scripts. `isolate_host`, `kill_process` and `quarantine_file` send `!host-isolation`, `!kill-process` and `!quarantine`, which don't ship with Wazuh: deploy those scripts on your agents before enabling these actions, or execution fails. IP blocks triggered through the API are permanent until rolled back, and rolling back a firewall block needs the undo script configured on the MCP server (`WAZUH_AR_FIREWALL_UNDO_COMMAND`).
 
-Arguments follow the Wazuh MCP Server v5.2.0 schemas (for example `firewall_drop` takes `agent_id` + `src_ip`, `kill_process` takes an integer `process_id`, and `restart_wazuh` takes `target`). Required arguments are checked when an agent proposes the action, so it can correct itself, and again before execution.
+Arguments follow the Wazuh MCP Server v5.2.x schemas (for example `firewall_drop` takes `agent_id` + `src_ip`, `kill_process` takes an integer `process_id`, and `restart_wazuh` takes `target`). Required arguments are checked when an agent proposes the action, so it can correct itself, and again before execution.
 
 `block_ip` needs an `agent_id`. A fleet-wide block has to be asked for explicitly with `"all_agents": true`; it's rated high risk, is never executed autonomously, and the MCP server only allows it with `WAZUH_ALLOW_FLEET_AR=true`.
 

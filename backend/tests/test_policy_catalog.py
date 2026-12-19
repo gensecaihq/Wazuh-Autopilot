@@ -116,7 +116,7 @@ def test_verify_and_rollback_arguments():
     assert rollback_arguments("kill_process", {"agent_id": "1", "process_id": "2"}) is None
 
 
-# Tool names from alokemajumder/Wazuh-MCP-Server v5.2.0 (toolsets.py "response" set)
+# Tool names from alokemajumder/Wazuh-MCP-Server v5.2.x (toolsets.py "response" set)
 WRITE_TOOLS = ["wazuh_block_ip", "wazuh_isolate_host", "wazuh_kill_process", "wazuh_disable_user",
                "wazuh_quarantine_file", "wazuh_active_response", "wazuh_firewall_drop", "wazuh_host_deny",
                "wazuh_restart", "wazuh_unisolate_host", "wazuh_enable_user", "wazuh_restore_file",

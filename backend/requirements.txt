@@ -2,6 +2,7 @@
 # The PyPI package is "strands-agents" ("strands" is an unrelated project).
 strands-agents[otel,openai,anthropic,ollama,litellm]==1.70.0
 strands-agents-evals==1.14.0
+# strands-agents 1.70.0 requires mcp<2.4; move to 2.4 when Strands allows it.
 mcp>=2.3,<2.4
 fastapi>=0.115,<1
 uvicorn[standard]>=0.30

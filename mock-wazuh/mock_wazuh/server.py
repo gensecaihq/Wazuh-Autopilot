@@ -1,4 +1,4 @@
-"""Mock Wazuh MCP Server — drop-in stand-in for alokemajumder/Wazuh-MCP-Server v5.2.0.
+"""Mock Wazuh MCP Server — drop-in stand-in for alokemajumder/Wazuh-MCP-Server v5.2.4.
 
 Endpoints (same as the real server):
   POST /mcp          MCP Streamable HTTP (Bearer token required)
@@ -28,7 +28,7 @@ from starlette.routing import Route
 from .sim import Environment, run_generator
 from .tools_impl import HANDLERS, OPEN_WORLD_TOOLS, REVERSAL_TOOLS, WRITE_TOOLS, ToolError
 
-VERSION = "5.2.0-mock"
+VERSION = "5.2.4-mock"
 API_KEY = os.getenv("MOCK_API_KEY", "wazuh_demo_key")
 API_KEY_SCOPES = os.getenv("MOCK_API_KEY_SCOPES", "wazuh:read wazuh:write").split()
 AUTH_MODE = os.getenv("MOCK_AUTH_MODE", "bearer")  # bearer | none

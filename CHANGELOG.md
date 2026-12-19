@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.1] - 2026-12-19
+
+### Changed
+- The project and the Wazuh MCP Server moved to `github.com/alokemajumder`. Links, clone commands, badges, the Setup and Settings text, the querying skill and the package metadata use the new addresses. GitHub redirects the old ones.
+- Targets Wazuh MCP Server 5.2.x, up to 5.2.4, the latest. Tool names and input schemas are unchanged from 5.2.0, checked against the server source. The docs now require 5.2.2 or later, which fixes an unauthenticated denial of service (GHSA-cmrq-72r4-6g34), and give the new image name `ghcr.io/alokemajumder/wazuh-mcp-server` and the PyPI install. The mock reports `5.2.4-mock`.
+- Skill rule citations are checked against Wazuh 4.14.11, up from 4.14.8. All 248 cited rules are unchanged. The docs note that Wazuh 5.0 replaces the 4.x XML ruleset with the Wazuh Engine, so 4.x rule IDs don't apply on a 5.0 manager.
+- The `action-verification` skill notes that without the Indexer, `wazuh_check_file_quarantine` refuses paths containing `, ; ( ) + &`. The server tightened this in 5.2.1.
+- `requirements.txt` explains the `mcp<2.4` pin: `strands-agents` 1.70.0, the latest, requires it, so `mcp` 2.4.0 has to wait.
+
 ## [3.3.0] - 2026-12-19
 
 ### Added
@@ -459,7 +468,8 @@ Wazuh Autopilot is now a Strands Agents platform. This is a breaking change: the
   - Responder Agent
   - Reporting Agent
 
-[Unreleased]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v3.3.0...HEAD
+[Unreleased]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v3.3.1...HEAD
+[3.3.1]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v3.3.0...v3.3.1
 [3.3.0]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v3.1.1...v3.2.0
 [3.1.1]: https://github.com/alokemajumder/Wazuh-Autopilot/compare/v3.1.0...v3.1.1

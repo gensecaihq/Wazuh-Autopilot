@@ -1,6 +1,6 @@
 """Response action catalog: maps platform action types to Wazuh MCP tools.
 
-Tool names and argument names follow alokemajumder/Wazuh-MCP-Server v5.2.0 (also 4.3+).
+Tool names and argument names follow alokemajumder/Wazuh-MCP-Server v5.2.x, unchanged through 5.2.4 (also 4.3+).
 """
 
 ACTIONS = [
@@ -84,7 +84,7 @@ def _pid(value):
 
 
 def mcp_arguments(action_type: str, target: str, params: dict) -> dict:
-    """Build Wazuh MCP tool arguments for an action (v5.2.0 input schemas)."""
+    """Build Wazuh MCP tool arguments for an action (v5.2.x input schemas)."""
     p = dict(params or {})
     agent_id = p.get("agent_id")
     if action_type == "block_ip":
