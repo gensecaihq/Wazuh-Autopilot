@@ -1,6 +1,6 @@
 # Architecture
 
-Wazuh Autopilot is one Python service (FastAPI + [Strands Agents](https://strandsagents.com)) with a React console, backed by Postgres (SQLite for development). Wazuh is reached only through the [Wazuh MCP Server](https://github.com/gensecaihq/Wazuh-MCP-Server). Strands is the only agent engine.
+Wazuh Autopilot is one Python service (FastAPI + [Strands Agents](https://strandsagents.com)) with a React console, backed by Postgres (SQLite for development). Wazuh is reached only through the [Wazuh MCP Server](https://github.com/alokemajumder/Wazuh-MCP-Server). Strands is the only agent engine.
 
 ```
                      ┌──────────────────────────── Autopilot container ───────────────────────────┐

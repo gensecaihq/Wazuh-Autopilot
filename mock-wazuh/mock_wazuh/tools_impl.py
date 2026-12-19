@@ -2,7 +2,7 @@
 
 Each handler takes (env, args) and returns a JSON-serialisable result; the
 server wraps it as "<Label>:\n<json>" text content, exactly like
-gensecaihq/Wazuh-MCP-Server does.
+alokemajumder/Wazuh-MCP-Server does.
 """
 
 from __future__ import annotations

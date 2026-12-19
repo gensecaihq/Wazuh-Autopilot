@@ -1,4 +1,4 @@
-"""Wazuh MCP Server connectivity (gensecaihq/Wazuh-MCP-Server v5.2.0).
+"""Wazuh MCP Server connectivity (alokemajumder/Wazuh-MCP-Server v5.2.0).
 
 Two clients:
   * the agents' client drops every state-changing wazuh_* tool at list time, so

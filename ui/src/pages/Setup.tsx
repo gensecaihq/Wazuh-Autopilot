@@ -170,7 +170,7 @@ export default function Setup() {
             <div className="space-y-4">
               <StepTitle
                 title="Connect the Wazuh MCP Server"
-                body="Agents reach Wazuh through gensecaihq/Wazuh-MCP-Server over Streamable HTTP. The API key is exchanged for a JWT at /auth/token."
+                body="Agents reach Wazuh through alokemajumder/Wazuh-MCP-Server over Streamable HTTP. The API key is exchanged for a JWT at /auth/token."
               />
               <Field label="MCP server base URL" hint="Without /mcp, e.g. https://wazuh-mcp.internal:3000">
                 <input className="input font-mono" value={wazuh.mcp_url} onChange={(e) => setWazuh({ ...wazuh, mcp_url: e.target.value })} />

@@ -32,7 +32,7 @@
 
 ---
 
-Wazuh Autopilot is a self-hosted platform that works your Wazuh alerts with a swarm of [Strands](https://strandsagents.com) agents. They reach Wazuh only through the [Wazuh MCP Server](https://github.com/gensecaihq/Wazuh-MCP-Server) (v5.2.0, 56 tools). Alerts become incidents. Agents triage, correlate, investigate, enrich and plan the response, and every containment step goes through an autonomy policy you control, from "observe only" to "fully autonomous for low-risk actions". Everything runs in one container plus Postgres and ships with a web console.
+Wazuh Autopilot is a self-hosted platform that works your Wazuh alerts with a swarm of [Strands](https://strandsagents.com) agents. They reach Wazuh only through the [Wazuh MCP Server](https://github.com/alokemajumder/Wazuh-MCP-Server) (v5.2.0, 56 tools). Alerts become incidents. Agents triage, correlate, investigate, enrich and plan the response, and every containment step goes through an autonomy policy you control, from "observe only" to "fully autonomous for low-risk actions". Everything runs in one container plus Postgres and ships with a web console.
 
 **⚡ Minutes, not hours** &nbsp;·&nbsp; **🤖 13 agents / 37 skills** &nbsp;·&nbsp; **🧭 NIST · MITRE · CIS · ISO · PCI** &nbsp;·&nbsp; **✅ Policy-gated response** &nbsp;·&nbsp; **🔭 Full tracing** &nbsp;·&nbsp; **🔒 Air-gap ready**
 
@@ -156,7 +156,7 @@ Thanks to [**@idrone3d**](https://github.com/idrone3d) for thorough field testin
 
 | Project | Description |
 |---|---|
-| [Wazuh MCP Server](https://github.com/gensecaihq/Wazuh-MCP-Server) | MCP bridge for the Wazuh API (56 tools, RBAC, audit logging) |
+| [Wazuh MCP Server](https://github.com/alokemajumder/Wazuh-MCP-Server) | MCP bridge for the Wazuh API (56 tools, RBAC, audit logging) |
 | [Strands Agents](https://strandsagents.com) | Open-source agent SDK the swarm is built on |
 
 ## License

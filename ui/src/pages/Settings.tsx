@@ -189,7 +189,7 @@ function WazuhTab({ s, set, editable }: { s: SettingsT; set: SetFn; editable: bo
     }
   };
   return (
-    <Section title="Wazuh MCP Server" desc="gensecaihq/Wazuh-MCP-Server over Streamable HTTP. The API key is exchanged for a JWT at /auth/token.">
+    <Section title="Wazuh MCP Server" desc="alokemajumder/Wazuh-MCP-Server over Streamable HTTP. The API key is exchanged for a JWT at /auth/token.">
       <Field label="Base URL" hint="Without /mcp">
         <input className="input font-mono" disabled={!editable} value={s.wazuh.mcp_url} onChange={(e) => set("wazuh", { mcp_url: e.target.value })} />
       </Field>

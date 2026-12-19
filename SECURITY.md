@@ -12,7 +12,7 @@
 
 ## Security Model
 
-Wazuh Autopilot is a single platform (FastAPI backend, Strands agent swarm, web UI) that reaches Wazuh only through the [Wazuh MCP Server](https://github.com/gensecaihq/Wazuh-MCP-Server). Controls, from the agents outward:
+Wazuh Autopilot is a single platform (FastAPI backend, Strands agent swarm, web UI) that reaches Wazuh only through the [Wazuh MCP Server](https://github.com/alokemajumder/Wazuh-MCP-Server). Controls, from the agents outward:
 
 1. **Agents never hold state-changing Wazuh tools.** Every `wazuh_*` tool except the `wazuh_check_*` verification tools is filtered out of the agents' MCP client, and a pre-tool hook (`ApprovalGate`) cancels any such call as a second layer. Agents call `propose_action`; only the platform executor calls MCP action tools.
 2. **Autonomy policy.** `observe`, `recommend` (human approves and executes), `supervised` (human approves, platform executes) or `autonomous` (eligible actions only). Per-action rules set confidence floors, hourly budgets and pinned modes; each agent has an autonomy cap; critical-risk actions always need a human. Uncertain policy state resolves to the more restrictive outcome. See [docs/AUTONOMY_AND_APPROVALS.md](docs/AUTONOMY_AND_APPROVALS.md).

@@ -37,7 +37,7 @@ Open <http://127.0.0.1:8080> with the same login. This runs the mock fleet and t
 
 ## First production install
 
-Prerequisites: Docker with Compose v2.24+, a [Wazuh MCP Server](https://github.com/gensecaihq/Wazuh-MCP-Server) v5.2.0 reachable from the host, and a model provider.
+Prerequisites: Docker with Compose v2.24+, a [Wazuh MCP Server](https://github.com/alokemajumder/Wazuh-MCP-Server) v5.2.0 reachable from the host, and a model provider.
 
 ```bash
 cp .env.example .env

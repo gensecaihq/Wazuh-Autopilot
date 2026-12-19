@@ -1,4 +1,4 @@
-"""Mock Wazuh MCP Server — drop-in stand-in for gensecaihq/Wazuh-MCP-Server v5.2.0.
+"""Mock Wazuh MCP Server — drop-in stand-in for alokemajumder/Wazuh-MCP-Server v5.2.0.
 
 Endpoints (same as the real server):
   POST /mcp          MCP Streamable HTTP (Bearer token required)

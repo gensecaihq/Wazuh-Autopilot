@@ -1,6 +1,6 @@
 # Wazuh MCP Server Integration
 
-Autopilot reaches Wazuh only through [gensecaihq/Wazuh-MCP-Server](https://github.com/gensecaihq/Wazuh-MCP-Server) v5.2.0 (Wazuh 4.8–4.14 and 5.0), over MCP Streamable HTTP at `<base>/mcp`.
+Autopilot reaches Wazuh only through [alokemajumder/Wazuh-MCP-Server](https://github.com/alokemajumder/Wazuh-MCP-Server) v5.2.0 (Wazuh 4.8–4.14 and 5.0), over MCP Streamable HTTP at `<base>/mcp`.
 
 ## Connect
 

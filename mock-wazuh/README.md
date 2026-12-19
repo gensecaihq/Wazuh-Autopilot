@@ -1,6 +1,6 @@
 # Mock Wazuh MCP Server
 
-A demo stand-in for [gensecaihq/Wazuh-MCP-Server](https://github.com/gensecaihq/Wazuh-MCP-Server) v5.2.0. It exposes the same 56 tools (all but the multi-cluster-only `list_wazuh_clusters`; same names, descriptions and input schemas, copied from the real server), the same five MCP prompts, and the same auth flow. The data comes from a simulated Wazuh fleet instead of a real manager and indexer, so the platform can be demoed without a Wazuh deployment.
+A demo stand-in for [alokemajumder/Wazuh-MCP-Server](https://github.com/alokemajumder/Wazuh-MCP-Server) v5.2.0. It exposes the same 56 tools (all but the multi-cluster-only `list_wazuh_clusters`; same names, descriptions and input schemas, copied from the real server), the same five MCP prompts, and the same auth flow. The data comes from a simulated Wazuh fleet instead of a real manager and indexer, so the platform can be demoed without a Wazuh deployment.
 
 Don't point it at anything real. All indicators, reputations and compliance results are fictional.
 

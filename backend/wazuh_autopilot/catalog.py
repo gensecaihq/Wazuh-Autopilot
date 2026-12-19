@@ -1,6 +1,6 @@
 """Response action catalog: maps platform action types to Wazuh MCP tools.
 
-Tool names and argument names follow gensecaihq/Wazuh-MCP-Server v5.2.0 (also 4.3+).
+Tool names and argument names follow alokemajumder/Wazuh-MCP-Server v5.2.0 (also 4.3+).
 """
 
 ACTIONS = [

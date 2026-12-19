@@ -10,7 +10,7 @@ metadata:
 ---
 # Wazuh MCP Querying
 
-Every agent reads Wazuh only through the Wazuh MCP Server (gensecaihq/Wazuh-MCP-Server v5.2.0).
+Every agent reads Wazuh only through the Wazuh MCP Server (alokemajumder/Wazuh-MCP-Server v5.2.0).
 You hold a subset of its tools — the ones in your tool list. This skill is reference knowledge:
 use the tools **you hold**; for anything else, hand off to the agent that owns it.
 
