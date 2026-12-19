@@ -14,7 +14,7 @@ import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent.parent
-SKILLS = HERE / "app" / "skills"
+SKILLS = HERE / "wazuh_autopilot" / "skills"
 OUT = HERE / "tests" / "fixtures" / "wazuh_rule_refs.json"
 # Same pattern as tests/test_wazuh_skills.py: a list may annotate each ID, e.g. "rules 92212 (L14), 92210 (L6)".
 _ANNOT = r"(?:\s*\([^)\n]{0,30}\))?"

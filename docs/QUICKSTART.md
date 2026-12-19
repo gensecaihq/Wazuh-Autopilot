@@ -26,6 +26,15 @@ The demo uses the scripted `demo` model. Each agent follows a fixed procedure bu
 
 Stop it with `docker compose -f docker-compose.yml -f docker-compose.demo.yml down` (add `-v` to wipe data).
 
+### Without Docker
+
+```bash
+pip install wazuh-autopilot      # Python 3.11+
+wazuh-autopilot demo
+```
+
+Open <http://127.0.0.1:8080> with the same login. This runs the mock fleet and the platform in one process tree on SQLite, with data in `~/.local/share/wazuh-autopilot/demo`. Ctrl-C stops both. `--port` and `--mock-port` change the ports.
+
 ## First production install
 
 Prerequisites: Docker with Compose v2.24+, a [Wazuh MCP Server](https://github.com/gensecaihq/Wazuh-MCP-Server) v5.2.0 reachable from the host, and a model provider.

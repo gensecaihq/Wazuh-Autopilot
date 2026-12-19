@@ -2,8 +2,8 @@ import copy
 
 from conftest import wait_for
 
-from app.db import session_scope
-from app.settings_store import get_section, set_section
+from wazuh_autopilot.db import session_scope
+from wazuh_autopilot.settings_store import get_section, set_section
 
 ALERT = {"id": "t-1", "timestamp": "2026-09-23T20:10:00Z",
          "rule": {"id": "5712", "level": 12, "description": "sshd: brute force trying to get access to the system.",

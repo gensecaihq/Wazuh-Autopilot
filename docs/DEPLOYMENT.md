@@ -67,10 +67,23 @@ Alerts at or above `min_level` (default 10) become incidents, grouped by rule an
 
 ## Running without Docker
 
+The PyPI package ships the platform, the built console and the mock Wazuh MCP server:
+
+```bash
+python3.12 -m venv /opt/wazuh-autopilot && . /opt/wazuh-autopilot/bin/activate
+pip install "wazuh-autopilot[postgres]"
+AUTOPILOT_DATA_DIR=/var/lib/wazuh-autopilot DATABASE_URL=postgresql+psycopg://… \
+  wazuh-autopilot serve --host 127.0.0.1 --port 8480
+```
+
+`serve` reads the same environment variables as the container. Add `--proxy-headers` behind a reverse proxy. The `[postgres]` extra pulls in the PostgreSQL driver. Without `DATABASE_URL`, SQLite in the data folder is used, which is fine for evaluation, not for production. The data folder is `AUTOPILOT_DATA_DIR`, else `--data-dir`, else `$XDG_DATA_HOME/wazuh-autopilot` (usually `~/.local/share/wazuh-autopilot`).
+
+`wazuh-autopilot demo` starts the mock fleet and the platform in demo mode on port 8080, with data in `…/wazuh-autopilot/demo`.
+
+From a source checkout instead of PyPI:
+
 ```bash
 cd backend && python3.12 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
 (cd ../ui && npm ci && npm run build)
-AUTOPILOT_DATA_DIR=/var/lib/wazuh-autopilot DATABASE_URL=postgresql+psycopg://… uvicorn app.main:app --host 127.0.0.1 --port 8480
+AUTOPILOT_DATA_DIR=/var/lib/wazuh-autopilot python -m wazuh_autopilot serve --port 8480
 ```
-
-Without `DATABASE_URL`, SQLite in `AUTOPILOT_DATA_DIR` is used. That's fine for evaluation, not for production.

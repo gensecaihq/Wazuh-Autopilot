@@ -54,3 +54,4 @@ __pycache__/
 .venv/
 ui/dist/
 *.tsbuildinfo
+backend/wazuh_autopilot/ui_dist/

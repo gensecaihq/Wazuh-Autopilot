@@ -20,16 +20,16 @@ Wazuh Autopilot is one Python service (FastAPI + [Strands Agents](https://strand
 
 | Component | Code | Role |
 |---|---|---|
-| API | `backend/app/api/` | REST API (`/api/v1`), SSE event stream, OpenAPI at `/api/docs` |
-| Ingestion | `backend/app/ingest.py` | Polls `get_wazuh_alerts` through MCP or accepts webhooks; normalizes alerts; groups them into incidents by rule + source within a window; starts workflows under an hourly run budget |
-| Orchestrator | `backend/app/orchestrator.py` | Worker pool that runs workflows as a Strands `Swarm` (handoffs) or `Graph` (fixed DAG), single-agent playground turns, and action execution; cancellation and restart recovery |
-| Agent factory | `backend/app/swarm/factory.py` | Builds each Strands `Agent` from its roster entry: system prompt, model, allowed tools, `AgentSkills` plugin, hooks |
-| MCP client | `backend/app/swarm/mcp.py` | Streamable HTTP client with JWT exchange (`/auth/token`). The agents' client filters out state-changing tools; the executor's client doesn't |
-| Platform tools | `backend/app/swarm/tools.py` | Case, entity, ATT&CK, finding, action-proposal, report and detection tools, attributed to the calling agent and run |
-| Policy engine | `backend/app/policy.py` | Decides whether a proposal is refused, needs a human, or can run autonomously |
-| Executor | `backend/app/executor.py` | Runs approved actions through MCP, verifies with `wazuh_check_*`, rolls back, and starts the Responder's post-action workflow |
-| Tracing | `backend/app/swarm/telemetry.py` | Strands hooks → spans (agent, model, tool, handoff, guardrail) with tokens and latency; live SSE; optional OTLP export |
-| Evals | `backend/app/evals.py` | `strands-agents-evals` suites run in dry-run mode |
+| API | `backend/wazuh_autopilot/api/` | REST API (`/api/v1`), SSE event stream, OpenAPI at `/api/docs` |
+| Ingestion | `backend/wazuh_autopilot/ingest.py` | Polls `get_wazuh_alerts` through MCP or accepts webhooks; normalizes alerts; groups them into incidents by rule + source within a window; starts workflows under an hourly run budget |
+| Orchestrator | `backend/wazuh_autopilot/orchestrator.py` | Worker pool that runs workflows as a Strands `Swarm` (handoffs) or `Graph` (fixed DAG), single-agent playground turns, and action execution; cancellation and restart recovery |
+| Agent factory | `backend/wazuh_autopilot/swarm/factory.py` | Builds each Strands `Agent` from its roster entry: system prompt, model, allowed tools, `AgentSkills` plugin, hooks |
+| MCP client | `backend/wazuh_autopilot/swarm/mcp.py` | Streamable HTTP client with JWT exchange (`/auth/token`). The agents' client filters out state-changing tools; the executor's client doesn't |
+| Platform tools | `backend/wazuh_autopilot/swarm/tools.py` | Case, entity, ATT&CK, finding, action-proposal, report and detection tools, attributed to the calling agent and run |
+| Policy engine | `backend/wazuh_autopilot/policy.py` | Decides whether a proposal is refused, needs a human, or can run autonomously |
+| Executor | `backend/wazuh_autopilot/executor.py` | Runs approved actions through MCP, verifies with `wazuh_check_*`, rolls back, and starts the Responder's post-action workflow |
+| Tracing | `backend/wazuh_autopilot/swarm/telemetry.py` | Strands hooks → spans (agent, model, tool, handoff, guardrail) with tokens and latency; live SSE; optional OTLP export |
+| Evals | `backend/wazuh_autopilot/evals.py` | `strands-agents-evals` suites run in dry-run mode |
 | Console | `ui/` | Vite + React + Tailwind, served by the backend |
 
 ## Incident lifecycle

@@ -11,12 +11,12 @@ import json
 import pathlib
 import re
 
-from app.roster import AGENTS
-from app.skills_loader import builtin_skills
-from app.swarm.mcp import is_action_tool
+from wazuh_autopilot.roster import AGENTS
+from wazuh_autopilot.skills_loader import builtin_skills
+from wazuh_autopilot.swarm.mcp import is_action_tool
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-SKILLS_DIR = ROOT / "backend" / "app" / "skills"
+SKILLS_DIR = ROOT / "backend" / "wazuh_autopilot" / "skills"
 REFS = json.loads((pathlib.Path(__file__).parent / "fixtures" / "wazuh_rule_refs.json").read_text())["rules"]
 # A list may annotate each ID, e.g. "rules 92212 (L14), 92210 (L6)": the parenthetical must not end the list.
 _ANNOT = r"(?:\s*\([^)\n]{0,30}\))?"

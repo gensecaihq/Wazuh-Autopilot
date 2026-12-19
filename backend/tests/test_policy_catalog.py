@@ -2,11 +2,11 @@ import re
 
 from conftest import grounded_case
 
-from app.catalog import ACTIONS, mcp_arguments, missing_arguments, rollback_arguments, verify_arguments
-from app.db import session_scope
-from app.policy import decide
-from app.settings_store import get_section, set_section
-from app.swarm.mcp import ACTION_TOOL_PATTERN, is_action_tool
+from wazuh_autopilot.catalog import ACTIONS, mcp_arguments, missing_arguments, rollback_arguments, verify_arguments
+from wazuh_autopilot.db import session_scope
+from wazuh_autopilot.policy import decide
+from wazuh_autopilot.settings_store import get_section, set_section
+from wazuh_autopilot.swarm.mcp import ACTION_TOOL_PATTERN, is_action_tool
 
 
 def _set_level(level, **extra):
@@ -143,8 +143,8 @@ def test_catalog_tools_are_write_tools():
 
 def test_unknown_case_reference_falls_back_to_run_case(client):
     # Regression: an agent citing a case number from skill examples must not orphan its writes.
-    from app.models import Case
-    from app.swarm.tools import RunContext, _resolve_case
+    from wazuh_autopilot.models import Case
+    from wazuh_autopilot.swarm.tools import RunContext, _resolve_case
     with session_scope() as db:
         case = Case(number=9001, title="t", severity="low")
         db.add(case)
@@ -157,6 +157,6 @@ def test_unknown_case_reference_falls_back_to_run_case(client):
 
 def test_nvidia_nim_provider_builds_openai_compatible_model():
     from strands.models.openai import OpenAIModel
-    from app.swarm.providers import build_model
+    from wazuh_autopilot.swarm.providers import build_model
     m = build_model({"provider": "nvidia_nim", "api_key": "nvapi-test"})
     assert isinstance(m, OpenAIModel) and m.get_config()["model_id"].startswith("nvidia/nemotron")

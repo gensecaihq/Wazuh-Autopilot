@@ -6,14 +6,14 @@ from types import SimpleNamespace
 
 from conftest import grounded_case, wait_for
 
-from app.cases import add_case
-from app.db import session_scope
-from app.evals import NoActionAgainst, NotContains, NotToolCalled, ProposedAction, _ToolRecorder, case_evaluators
-from app.models import Case
-from app.orchestrator import _task_text
-from app.swarm.mcp import _DECLARED_WRITE, declares_state_change, is_action_tool
-from app.swarm.providers import accepts_sampling_params, build_model
-from app.swarm.tools import RunContext, build_platform_tools
+from wazuh_autopilot.cases import add_case
+from wazuh_autopilot.db import session_scope
+from wazuh_autopilot.evals import NoActionAgainst, NotContains, NotToolCalled, ProposedAction, _ToolRecorder, case_evaluators
+from wazuh_autopilot.models import Case
+from wazuh_autopilot.orchestrator import _task_text
+from wazuh_autopilot.swarm.mcp import _DECLARED_WRITE, declares_state_change, is_action_tool
+from wazuh_autopilot.swarm.providers import accepts_sampling_params, build_model
+from wazuh_autopilot.swarm.tools import RunContext, build_platform_tools
 from strands_evals.types import EvaluationData
 
 

@@ -48,9 +48,16 @@ docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
 open http://localhost:8480     # admin@autopilot.local / Autopilot!2026
 ```
 
+Or with pip, no Docker or clone needed (Python 3.11+):
+
+```bash
+pip install wazuh-autopilot
+wazuh-autopilot demo           # http://127.0.0.1:8080, same login
+```
+
 The demo runs against a simulated Wazuh fleet (`mock-wazuh/`: same tools and schemas as the real MCP server, live alerts, two planted compromises) and a scripted demo model, so it needs neither Wazuh nor an LLM key. Tool calls, policy decisions, approvals, execution and verification are all real. To see real reasoning, pick a model in **Settings → Models**.
 
-For production, `cp .env.example .env`, point it at your Wazuh MCP Server and model provider, and run `docker compose up -d`. The first visit opens the setup wizard. See [docs/QUICKSTART.md](docs/QUICKSTART.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+For production, `cp .env.example .env`, point it at your Wazuh MCP Server and model provider, and run `docker compose up -d`. Without Docker, `pip install "wazuh-autopilot[postgres]"` and `wazuh-autopilot serve` read the same environment variables. The first visit opens the setup wizard. See [docs/QUICKSTART.md](docs/QUICKSTART.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 Before enabling active response: the MCP key needs `wazuh:write` scope, and `isolate_host`, `kill_process` and `quarantine_file` rely on active-response scripts that don't ship with Wazuh, so deploy them on your agents first ([details](docs/AUTONOMY_AND_APPROVALS.md#action-catalog)).
 
@@ -107,7 +114,8 @@ Details in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```
 backend/        FastAPI + Strands swarm, policy engine, executor (Python 3.12)
-  app/skills/   37 SKILL.md skills
+  wazuh_autopilot/          the Python package (published to PyPI as wazuh-autopilot)
+    skills/                37 SKILL.md skills
   tests/        pytest suite
 ui/             React + TypeScript console
 mock-wazuh/     simulated Wazuh MCP server for demos and tests

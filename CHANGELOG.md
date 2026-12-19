@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-19
+
+### Added
+- Published on PyPI as `wazuh-autopilot`. The wheel bundles the built console and the mock Wazuh MCP server. `pip install "wazuh-autopilot[postgres]"` adds the PostgreSQL driver.
+- `wazuh-autopilot` command: `serve` runs the platform from the usual environment variables (`--host`, `--port`, `--data-dir`, `--proxy-headers`). `demo` starts the mock fleet and the platform in demo mode, with no Wazuh or model key. `python -m wazuh_autopilot` works too.
+- `.github/workflows/publish.yml` builds and smoke-tests the package on every push and PR, and uploads to PyPI through trusted publishing when a GitHub release is published.
+
+### Changed
+- The Python package is renamed from `app` to `wazuh_autopilot`, now at `backend/wazuh_autopilot`. The container runs `wazuh_autopilot.main:app`. Anything that imported `app.*` or ran `uvicorn app.main:app` needs the new name.
+- When `AUTOPILOT_DATA_DIR` is unset, the data folder is now `$XDG_DATA_HOME/wazuh-autopilot` (usually `~/.local/share/wazuh-autopilot`) instead of `/data`. The container image still sets `/data`.
+- The console is found inside the installed package when present, else `ui/dist` in a source checkout. `AUTOPILOT_UI_DIST` still overrides both.
+
 ## [3.2.0] - 2026-12-19
 
 ### Changed
@@ -447,7 +459,8 @@ Wazuh Autopilot is now a Strands Agents platform. This is a breaking change: the
   - Responder Agent
   - Reporting Agent
 
-[Unreleased]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.2.0...HEAD
+[Unreleased]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.3.0...HEAD
+[3.3.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.1.1...v3.2.0
 [3.1.1]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.0.0...v3.1.0

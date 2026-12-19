@@ -56,8 +56,8 @@ def test_secrets_are_masked(client, admin):
     assert s["wazuh"]["api_key"] == "••••abcd"
     # sending the mask back keeps the real value
     client.put("/api/v1/settings", headers=admin, json={"wazuh": {"api_key": "••••abcd", "mcp_url": ""}})
-    from app.db import session_scope
-    from app.settings_store import get_section
+    from wazuh_autopilot.db import session_scope
+    from wazuh_autopilot.settings_store import get_section
     with session_scope() as db:
         assert get_section(db, "wazuh")["api_key"] == "wazuh_supersecret_abcd"
 

@@ -1,0 +1,78 @@
+# =============================================================================
+# Wazuh Autopilot - publish to PyPI
+# Runs when a GitHub release is published. Uses PyPI trusted publishing (OIDC):
+# no API token is stored in the repo. The PyPI project trusts this file
+# (publish.yml) in the "pypi" environment of gensecaihq/Wazuh-Autopilot.
+# Pushes, PRs and manual runs build and check the package without publishing.
+# =============================================================================
+
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  # Build and smoke-test the package on every change too; only a release uploads.
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build wheel and sdist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Build console
+        working-directory: ui
+        run: npm ci && npm run build
+      - name: Bundle console into the package
+        run: rm -rf backend/wazuh_autopilot/ui_dist && cp -R ui/dist backend/wazuh_autopilot/ui_dist
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Version matches the release tag
+        if: github.event_name == 'release'
+        run: |
+          v=$(sed -n 's/^VERSION = "\(.*\)"/\1/p' backend/wazuh_autopilot/config.py)
+          test "v$v" = "${{ github.event.release.tag_name }}" || { echo "config.py VERSION $v does not match tag ${{ github.event.release.tag_name }}"; exit 1; }
+      - name: Build
+        run: pip install build twine && python -m build && twine check --strict dist/*
+      - name: Smoke test the wheel
+        run: |
+          python -m venv /tmp/wheel && /tmp/wheel/bin/pip install dist/*.whl
+          /tmp/wheel/bin/wazuh-autopilot --version
+          /tmp/wheel/bin/python -c "import wazuh_autopilot.demo_mcp; from wazuh_autopilot.config import default_ui_dist as d; assert (d() / 'index.html').exists()"
+          (cd /tmp && XDG_DATA_HOME=/tmp/xdg /tmp/wheel/bin/wazuh-autopilot demo --port 8090 --mock-port 3909 > /tmp/demo.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf localhost:8090/health && break; sleep 2; done
+          curl -sf localhost:8090/ | grep -q '<div id="root">' || { cat /tmp/demo.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: Upload to PyPI
+    if: github.event_name == 'release'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/wazuh-autopilot/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

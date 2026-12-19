@@ -17,16 +17,16 @@ from pathlib import Path
 import pytest
 from conftest import grounded_case
 
-from app.catalog import action_risk
-from app.db import session_scope, utcnow
-from app.executor import _parse_verification, execute_action
-from app.ingest import Poller
-from app.models import Action
-from app.orchestrator import orchestrator
-from app.policy import decide
-from app.settings_store import get_section, set_section
-from app.swarm.mcp import wazuh
-from app.swarm.tools import RunContext, build_platform_tools
+from wazuh_autopilot.catalog import action_risk
+from wazuh_autopilot.db import session_scope, utcnow
+from wazuh_autopilot.executor import _parse_verification, execute_action
+from wazuh_autopilot.ingest import Poller
+from wazuh_autopilot.models import Action
+from wazuh_autopilot.orchestrator import orchestrator
+from wazuh_autopilot.policy import decide
+from wazuh_autopilot.settings_store import get_section, set_section
+from wazuh_autopilot.swarm.mcp import wazuh
+from wazuh_autopilot.swarm.tools import RunContext, build_platform_tools
 
 
 def _set(section, **values):
@@ -217,7 +217,7 @@ def test_poller_walks_back_through_a_burst(client, monkeypatch):
                "agent": {"id": "001", "name": "web-prod-01"}} for i in range(1250)]
 
     def parse(s):
-        from app.ingest import _parse_ts
+        from wazuh_autopilot.ingest import _parse_ts
         return _parse_ts(s)
 
     def fake_execute(settings, tool, args, timeout_s=60):

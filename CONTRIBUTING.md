@@ -39,7 +39,7 @@ When reporting bugs, please include:
 
 4. **Test your changes**
    ```bash
-   cd backend && pytest -q      # backend suite (72 tests)
+   cd backend && pytest -q      # backend suite (82 tests)
    cd ../ui && npm run build    # type-checks and builds the UI
    ```
 
@@ -89,7 +89,7 @@ cd Wazuh-Autopilot
 cd backend && python3.12 -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
 pytest -q
-AUTOPILOT_DATA_DIR=./data AUTOPILOT_DEMO_MODE=true uvicorn app.main:app --port 8480
+AUTOPILOT_DATA_DIR=./data AUTOPILOT_DEMO_MODE=true uvicorn wazuh_autopilot.main:app --port 8480
 
 # UI (proxies /api to :8480)
 cd ../ui && npm ci && npm run dev
@@ -109,18 +109,21 @@ docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d --build
 ```
 Wazuh-Autopilot/
 ├── backend/            FastAPI + Strands swarm (agents, skills, policy, executor)
-│   ├── app/skills/     Agent Skills (SKILL.md), including the IR playbooks
+│   ├── wazuh_autopilot/          the package (PyPI: wazuh-autopilot)
+│   │   ├── skills/               Agent Skills (SKILL.md), including the IR playbooks
+│   │   └── cli.py                `wazuh-autopilot serve` / `demo`
 │   └── tests/          pytest suite
 ├── ui/                 React + TypeScript + Tailwind
 ├── mock-wazuh/         Simulated Wazuh MCP server for demos
 ├── docs/               Documentation
+├── pyproject.toml      PyPI packaging (hatchling; bundles ui/dist and mock-wazuh)
 └── docker-compose.yml  Platform + Postgres (+ demo overlay)
 ```
 
 ## Adding Agents and Skills
 
-- **Agents:** add an entry to `backend/app/roster.py` (persona, skills, standards, allowed tools, handoffs). `test_roster_skills.py` checks that skills and tools exist and that no agent gets an active-response tool.
-- **Skills:** add `backend/app/skills/<id>/SKILL.md` (AgentSkills format; put long reference material in `references/`), then assign it to agents. Custom skills can also be created in the UI.
+- **Agents:** add an entry to `backend/wazuh_autopilot/roster.py` (persona, skills, standards, allowed tools, handoffs). `test_roster_skills.py` checks that skills and tools exist and that no agent gets an active-response tool.
+- **Skills:** add `backend/wazuh_autopilot/skills/<id>/SKILL.md` (AgentSkills format; put long reference material in `references/`), then assign it to agents. Custom skills can also be created in the UI.
 
 ## Style Guidelines
 
@@ -148,10 +151,18 @@ Wazuh-Autopilot/
 
 ## Release Process
 
-1. Bump the version in `backend/app/config.py`, `ui/package.json` and the image tags in `docker-compose.yml` / `docker-compose.demo.yml`
+1. Bump the version in `backend/wazuh_autopilot/config.py` (the PyPI package reads it from there), `ui/package.json` and the image tags in `docker-compose.yml` / `docker-compose.demo.yml`
 2. Move the `[Unreleased]` entries in `CHANGELOG.md` under the new version
-3. Create a GitHub release with release notes
-4. Tag the release
+3. Tag the release `vX.Y.Z` and push the tag
+4. Create a GitHub release from the tag. Publishing it runs `.github/workflows/publish.yml`, which builds the console into the wheel, checks that the tag matches `VERSION`, smoke-tests the wheel and uploads to PyPI through trusted publishing (the `pypi` environment). No token is involved.
+
+To build the package locally:
+
+```bash
+(cd ui && npm ci && npm run build)
+rm -rf backend/wazuh_autopilot/ui_dist && cp -R ui/dist backend/wazuh_autopilot/ui_dist
+python -m build          # wheel + sdist in dist/; refuses to build without ui_dist
+```
 
 ## Questions?
 

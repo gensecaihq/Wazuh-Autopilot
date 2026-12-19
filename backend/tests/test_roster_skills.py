@@ -1,8 +1,8 @@
-from app.roster import AGENTS, EVAL_SUITES, WORKFLOWS
-from app.skills_loader import builtin_skills
-from app.standards import STANDARDS_BY_ID
-from app.swarm.mcp import is_action_tool
-from app.swarm.tools import PLATFORM_TOOL_NAMES
+from wazuh_autopilot.roster import AGENTS, EVAL_SUITES, WORKFLOWS
+from wazuh_autopilot.skills_loader import builtin_skills
+from wazuh_autopilot.standards import STANDARDS_BY_ID
+from wazuh_autopilot.swarm.mcp import is_action_tool
+from wazuh_autopilot.swarm.tools import PLATFORM_TOOL_NAMES
 
 MCP_READ_TOOLS = {
     "get_wazuh_alerts", "get_wazuh_alert_summary", "get_alerts_aggregated", "analyze_alert_patterns",
@@ -79,11 +79,11 @@ def test_ir_playbooks_are_skills_with_references():
 
 def test_roster_upgrade_updates_defaults_but_keeps_customizations(client):
     # Regression: existing installs never received new built-in skills/tools on upgrade.
-    from app.db import session_scope
-    from app.models import AgentDef
-    from app.roster import AGENTS
-    from app.seed import _sync_roster
-    import app.seed as seed
+    from wazuh_autopilot.db import session_scope
+    from wazuh_autopilot.models import AgentDef
+    from wazuh_autopilot.roster import AGENTS
+    from wazuh_autopilot.seed import _sync_roster
+    import wazuh_autopilot.seed as seed
     with session_scope() as db:
         triage = db.get(AgentDef, "triage")
         triage.system_prompt_extra = "org note"          # not a synced field
