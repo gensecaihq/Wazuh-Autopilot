@@ -90,7 +90,7 @@ function SuiteDetail({ id }: { id: string }) {
                 disabled={run.isPending || latest?.status === "running"}
                 onClick={() => run.mutate(id, { onSuccess: () => toast.success("Eval started"), onError: (e) => toast.error("Couldn't start eval", errorMessage(e)) })}
               >
-                {run.isPending || latest?.status === "running" ? <Spinner className="text-black" /> : <Play className="h-4 w-4" />} Run suite
+                {run.isPending || latest?.status === "running" ? <Spinner className="text-white" /> : <Play className="h-4 w-4" />} Run suite
               </button>
             )
           }

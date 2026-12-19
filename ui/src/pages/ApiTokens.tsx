@@ -80,7 +80,7 @@ export default function ApiTokens() {
                   )
                 }
               >
-                {create.isPending && <Spinner className="text-black" />} Create
+                {create.isPending && <Spinner className="text-white" />} Create
               </button>
             </>
           )

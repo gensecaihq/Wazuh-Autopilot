@@ -57,9 +57,9 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                     onClick={onNavigate}
                     className={({ isActive }) =>
                       cn(
-                        "group flex items-center gap-2.5 rounded-lg border px-2.5 py-[7px] text-[13.5px] transition",
+                        "group relative flex items-center gap-2.5 rounded-lg border px-2.5 py-[7px] text-[13.5px] transition",
                         isActive
-                          ? "border-line bg-card2 text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.03)]"
+                          ? "border-line/70 bg-card2/80 text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.03)] before:absolute before:-left-2.5 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r before:bg-accent"
                           : "border-transparent text-muted hover:bg-card2/50 hover:text-fg",
                       )
                     }
@@ -322,9 +322,9 @@ export function Layout() {
   }, []);
 
   return (
-    <div className="flex h-full bg-deep">
+    <div className="app-ambient flex h-full">
       {/* Desktop sidebar */}
-      <aside className="hidden w-[236px] shrink-0 border-r border-line bg-bg lg:block">
+      <aside className="hidden w-[236px] shrink-0 border-r border-line/70 bg-deep/45 backdrop-blur-sm lg:block">
         <Sidebar />
       </aside>
       {/* Mobile drawer */}
@@ -340,8 +340,8 @@ export function Layout() {
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 flex-col bg-bg">
-        <header className="flex h-[60px] shrink-0 items-center gap-3 border-b border-line px-3 md:px-5">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-[60px] shrink-0 items-center gap-3 border-b border-line/70 px-3 md:px-5">
           <button className="icon-btn lg:hidden" onClick={() => setMobile(true)} aria-label="Open menu">
             <Menu className="h-4 w-4" />
           </button>

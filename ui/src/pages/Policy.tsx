@@ -35,7 +35,7 @@ export default function Policy() {
         right={
           editable && (
             <button className="btn-primary" disabled={!dirty || save.isPending} onClick={() => save.mutate(p, { onSuccess: () => toast.success("Policy saved"), onError: (e) => toast.error("Save failed", errorMessage(e)) })}>
-              {save.isPending ? <Spinner className="text-black" /> : <Save className="h-4 w-4" />} Save policy
+              {save.isPending ? <Spinner className="text-white" /> : <Save className="h-4 w-4" />} Save policy
             </button>
           )
         }

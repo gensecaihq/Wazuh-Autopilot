@@ -83,7 +83,8 @@ All taken from the bundled demo (`docker-compose.demo.yml`), no Wazuh or LLM key
     <td width="50%"><img src="docs/images/approvals.png" alt="Approvals: a proposed block_ip awaiting a human, with risk, confidence and expiry"/><br/><sub><b>Approvals.</b> Proposed actions with risk, confidence and expiry, waiting for a human.</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/images/policy.png" alt="Autonomy Policy: platform level and per-action rules with confidence floors and hourly budgets"/><br/><sub><b>Autonomy policy.</b> The platform level plus per-action rules: autonomy, confidence floor, hourly budget.</sub></td>
+    <td width="50%"><img src="docs/images/incidents-board.png" alt="Incidents board: cases grouped by status with severity, alert count and assignee"/><br/><sub><b>Incident board.</b> Cases grouped by status, with severity, alert count and assignee.</sub></td>
+    <td width="50%"><img src="docs/images/policy.png" alt="Autonomy Policy: platform level and per-action rules with confidence floors and hourly budgets"/><br/><sub><b>Autonomy policy.</b> The platform level plus per-action rules: autonomy, confidence floor, hourly budget.</sub></td>
   </tr>
 </table>
 

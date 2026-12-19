@@ -322,7 +322,7 @@ function Config({ a }: { a: AgentT }) {
         {editable && (
           <div className="mt-5 flex justify-end">
             <button className="btn-primary" onClick={save} disabled={upd.isPending}>
-              {upd.isPending ? <Spinner className="text-black" /> : <Save className="h-4 w-4" />} Save changes
+              {upd.isPending ? <Spinner className="text-white" /> : <Save className="h-4 w-4" />} Save changes
             </button>
           </div>
         )}

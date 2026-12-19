@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowDown, ArrowRight, ArrowUp, Bot, ClipboardCheck, Clock, ShieldCheck, Siren, Radio, Activity } from "lucide-react";
+import { ArrowDown, ArrowUp, Bot, Clock, ShieldCheck, Radio, Activity } from "lucide-react";
 import { useDashboard } from "@/api/hooks";
 import type { DashboardSummary } from "@/api/types";
-import { Card, CardHeader, DeltaChip, EmptyState, ErrorState, PageHeader, RoundIcon, Segmented, Skeleton } from "@/components/ui";
+import { Card, CardHeader, DeltaChip, EmptyState, ErrorState, PageHeader, Segmented, Skeleton } from "@/components/ui";
 import { Donut, Legend, TrafficChart, WorldMap, useColors } from "@/components/charts";
 import { fmtNum, fmtPct, fmtUsd, relTime } from "@/lib/format";
 import { useEvents } from "@/lib/events";
@@ -28,10 +28,8 @@ export default function Dashboard() {
         <ErrorState error={q.error} onRetry={() => q.refetch()} />
       ) : (
         <div className="space-y-4 p-4 md:p-6">
-          <div className="grid gap-4 xl:grid-cols-[1fr_380px]">
-            <TrafficCard d={d} range={range} />
-            <SummaryCard d={d} />
-          </div>
+          <KpiRow d={d} />
+          <TrafficCard d={d} range={range} />
           <SwarmStrip d={d} />
           <div className="grid gap-4 xl:grid-cols-2">
             <SourcesCard d={d} />
@@ -71,45 +69,58 @@ function TrafficCard({ d, range }: { d?: DashboardSummary; range: Range }) {
   );
 }
 
-function SummaryCard({ d }: { d?: DashboardSummary }) {
-  const rows = d
+type SeriesKey = "alerts" | "incidents" | "actions" | "blocked";
+
+function KpiRow({ d }: { d?: DashboardSummary }) {
+  const cards = d
     ? [
-        { icon: <Siren className="h-4 w-4" />, tone: "danger" as const, value: fmtNum(d.kpis.incidents.value), label: "Incidents", delta: d.kpis.incidents.delta_pct, goodDown: true, to: "/cases" },
-        { icon: <ShieldCheck className="h-4 w-4" />, tone: "success" as const, value: fmtNum(d.kpis.auto_contained.value), label: "Threats contained", delta: d.kpis.auto_contained.delta_pct, goodDown: false, to: "/approvals" },
-        { icon: <Radio className="h-4 w-4" />, tone: "accent" as const, value: fmtNum(d.kpis.alerts.value), label: "Alerts", delta: d.kpis.alerts.delta_pct, goodDown: true, to: "/alerts" },
-        { icon: <Clock className="h-4 w-4" />, tone: "info" as const, value: `${fmtNum(d.kpis.mttr_minutes.value)}m`, label: "Mean time to respond", delta: d.kpis.mttr_minutes.delta_pct, goodDown: true, to: "/metrics" },
-        { icon: <ClipboardCheck className="h-4 w-4" />, tone: "warn" as const, value: fmtNum(d.kpis.pending_approvals.value), label: "Pending approvals", delta: null, goodDown: true, to: "/approvals" },
+        { label: "Alerts", value: fmtNum(d.kpis.alerts.value), delta: d.kpis.alerts.delta_pct, goodDown: true, to: "/alerts", series: "alerts" as SeriesKey, tone: "bg-accent" },
+        { label: "Incidents", value: fmtNum(d.kpis.incidents.value), delta: d.kpis.incidents.delta_pct, goodDown: true, to: "/cases", series: "incidents" as SeriesKey, tone: "bg-danger" },
+        { label: "Threats contained", value: fmtNum(d.kpis.auto_contained.value), delta: d.kpis.auto_contained.delta_pct, goodDown: false, to: "/approvals", series: "blocked" as SeriesKey, tone: "bg-success" },
+        { label: "Mean time to respond", value: `${fmtNum(d.kpis.mttr_minutes.value)}m`, delta: d.kpis.mttr_minutes.delta_pct, goodDown: true, to: "/metrics", series: null, tone: "bg-info" },
+        { label: "Pending approvals", value: fmtNum(d.kpis.pending_approvals.value), delta: null, goodDown: true, to: "/approvals", series: "actions" as SeriesKey, tone: "bg-warn" },
       ]
     : [];
   return (
-    <Card className="bg-gradient-to-b from-card to-bg">
-      <CardHeader title="Summary for the period" />
-      <div className="px-5 pb-3 pt-2">
-        {!d &&
-          Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3 border-b border-line/70 py-3.5 last:border-0">
-              <Skeleton className="h-10 w-10 rounded-full" />
-              <div className="flex-1 space-y-1.5">
-                <Skeleton className="h-4 w-20" />
-                <Skeleton className="h-3 w-28" />
-              </div>
-            </div>
-          ))}
-        {rows.map((r) => (
-          <Link key={r.label} to={r.to} className="group flex items-center gap-3.5 border-b border-line/70 py-3 last:border-0">
-            <RoundIcon tone={r.tone}>{r.icon}</RoundIcon>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <span className="text-lg leading-tight">{r.value}</span>
-                {r.delta !== null && <DeltaChip value={r.delta} goodWhenDown={r.goodDown} />}
-              </div>
-              <div className="text-sm text-muted">{r.label}</div>
-            </div>
-            <ArrowRight className="h-4 w-4 text-muted transition group-hover:translate-x-0.5 group-hover:text-fg" />
-          </Link>
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+      {!d &&
+        Array.from({ length: 5 }).map((_, i) => (
+          <Card key={i} className="space-y-3 p-4">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="h-7 w-16" />
+            <Skeleton className="h-6 w-full" />
+          </Card>
         ))}
-      </div>
-    </Card>
+      {cards.map((c) => (
+        <Link key={c.label} to={c.to} className="card group flex flex-col p-4 transition hover:border-accent/40">
+          <div className="flex items-start justify-between gap-2">
+            <span className="text-[13px] text-muted">{c.label}</span>
+            {c.delta !== null && <DeltaChip value={c.delta} goodWhenDown={c.goodDown} />}
+          </div>
+          <div className="mt-auto flex items-end justify-between gap-3 pt-3">
+            <span className="text-[28px] font-light leading-none tracking-tight">{c.value}</span>
+            {c.series && d && <MiniBars values={d.traffic.map((t) => t[c.series!])} tone={c.tone} />}
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+/** The last 24 buckets as small bars; the newest is full strength. */
+function MiniBars({ values, tone }: { values: number[]; tone: string }) {
+  const v = values.slice(-24);
+  const max = Math.max(1, ...v);
+  return (
+    <div className="flex h-8 items-end gap-[2px]" aria-hidden>
+      {v.map((x, i) => (
+        <span
+          key={i}
+          className={cn("w-[3px] rounded-sm", tone, i === v.length - 1 ? "opacity-100" : "opacity-45")}
+          style={{ height: `${Math.max(8, (x / max) * 100)}%` }}
+        />
+      ))}
+    </div>
   );
 }
 

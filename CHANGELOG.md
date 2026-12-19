@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-19
+
+### Changed
+- Console restyle: a warm near-black theme with a red-orange accent, a soft glow behind the workspace and slightly translucent cards. Table headers and nav sections use small spaced capitals, and the active nav item has an accent bar. The light theme is adjusted to match.
+- The Command Center opens with KPI cards for alerts, incidents, contained threats, MTTR and pending approvals, each with its trend over the period as small bars. The full-width detections chart follows.
+- README screenshots retaken from the new UI, with the incident board added.
+- The incident page has a breadcrumb and a row of key facts: created, last update, confidence, alerts and agents involved. Board view cards show a severity marker and the assignee's initials.
+
 ## [3.1.1] - 2026-12-19
 
 ### Security
@@ -439,7 +447,8 @@ Wazuh Autopilot is now a Strands Agents platform. This is a breaking change: the
   - Responder Agent
   - Reporting Agent
 
-[Unreleased]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.1.1...HEAD
+[Unreleased]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.2.0...HEAD
+[3.2.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.1.1...v3.2.0
 [3.1.1]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/gensecaihq/Wazuh-Autopilot/compare/v1.0.0...v3.0.0

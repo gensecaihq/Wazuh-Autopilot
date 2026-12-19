@@ -50,7 +50,7 @@ export default function Account() {
               }
             }}
           >
-            {busy && <Spinner className="text-black" />} Update password
+            {busy && <Spinner className="text-white" />} Update password
           </button>
         </Card>
       </PageBody>

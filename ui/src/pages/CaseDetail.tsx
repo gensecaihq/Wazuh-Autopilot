@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { AlertTriangle, ArrowLeft, Bot, ChevronDown, ClipboardCheck, MessageSquare, Play, Radio, Send, UserRound } from "lucide-react";
 import { useAddComment, useCase, useRunCaseWorkflow, useUpdateCase, useUsers, useWorkflows } from "@/api/hooks";
@@ -76,19 +76,25 @@ function CaseHeader({ c }: { c: CaseT }) {
     upd.mutate(body, { onSuccess: () => toast.success("Incident updated"), onError: (e) => toast.error("Update failed", errorMessage(e)) });
 
   return (
-    <div className="border-b border-line px-4 py-4 md:px-6">
-      <Link to="/cases" className="inline-flex items-center gap-1 text-xs text-muted hover:text-fg">
-        <ArrowLeft className="h-3.5 w-3.5" /> Incidents
-      </Link>
+    <div className="border-b border-line/70 px-4 py-4 md:px-6">
+      <nav className="flex items-center gap-1.5 text-xs text-muted" aria-label="Breadcrumb">
+        <Link to="/cases" className="inline-flex items-center gap-1 hover:text-fg">
+          <ArrowLeft className="h-3.5 w-3.5" /> Incidents
+        </Link>
+        <span className="text-subtle">/</span>
+        <span className="font-mono text-subtle">{c.number}</span>
+      </nav>
       <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 text-sm text-muted">
-            <span className="font-mono">{c.number}</span>·<span>opened {relTime(c.created_at)}</span>·<span>confidence {fmtPct(c.confidence, 0, true)}</span>
-          </div>
-          <h1 className="mt-1 text-2xl font-normal tracking-tight">{c.title}</h1>
-        </div>
+        <h1 className="min-w-0 text-2xl font-normal tracking-tight">{c.title}</h1>
         <RunWorkflowMenu caseId={c.id} />
       </div>
+      <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 rounded-xl border border-line/70 bg-card/50 px-4 py-3 sm:grid-cols-3 lg:grid-cols-5">
+        <Meta k="Created" v={fmtDateTime(c.created_at)} />
+        <Meta k="Last update" v={relTime(c.updated_at)} />
+        <Meta k="Confidence" v={fmtPct(c.confidence, 0, true)} />
+        <Meta k="Alerts" v={c.alert_count} />
+        <Meta k="Agents involved" v={c.agents_involved.length} />
+      </dl>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         {editable ? (
           <>
@@ -114,6 +120,15 @@ function CaseHeader({ c }: { c: CaseT }) {
   );
 }
 
+function Meta({ k, v }: { k: string; v: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-[10.5px] font-medium uppercase tracking-[0.1em] text-subtle">{k}</dt>
+      <dd className="mt-0.5 truncate text-sm text-fg">{v}</dd>
+    </div>
+  );
+}
+
 function RunWorkflowMenu({ caseId }: { caseId: string }) {
   const { can } = useAuth();
   const wfs = useWorkflows();
@@ -132,7 +147,7 @@ function RunWorkflowMenu({ caseId }: { caseId: string }) {
   return (
     <div className="relative" ref={ref}>
       <button className="btn-primary" onClick={() => setOpen(!open)} disabled={run.isPending}>
-        {run.isPending ? <Spinner className="text-black" /> : <Play className="h-4 w-4" />} Run workflow <ChevronDown className="h-4 w-4" />
+        {run.isPending ? <Spinner className="text-white" /> : <Play className="h-4 w-4" />} Run workflow <ChevronDown className="h-4 w-4" />
       </button>
       {open && (
         <div className="card absolute right-0 top-11 z-40 w-72 bg-card p-1.5 shadow-2xl">

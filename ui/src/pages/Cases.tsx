@@ -109,28 +109,45 @@ export default function Cases() {
   );
 }
 
+const SEV_SQUARE: Record<string, string> = { critical: "bg-danger", high: "bg-accent", medium: "bg-warn", low: "bg-info", informational: "bg-subtle" };
+
+function initials(name: string): string {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
+}
+
 function Board({ cases }: { cases: Case[] }) {
   return (
     <div className="scrollbar-thin grid auto-cols-[minmax(250px,1fr)] grid-flow-col gap-3 overflow-x-auto p-3">
       {KANBAN.map((s) => {
         const items = cases.filter((c) => c.status === s);
         return (
-          <div key={s} className="rounded-xl border border-line bg-deep/40">
+          <div key={s} className="rounded-xl border border-line/70 bg-deep/30">
             <div className="flex items-center justify-between px-3 py-2.5">
               <StatusBadge value={s} />
               <span className="text-xs text-muted">{items.length}</span>
             </div>
             <div className="space-y-2 p-2 pt-0">
               {items.map((c) => (
-                <Link key={c.id} to={`/cases/${c.id}`} className={cn("block rounded-lg border border-line bg-card p-3 transition hover:border-subtle/60")}>
+                <Link key={c.id} to={`/cases/${c.id}`} className="block rounded-lg border border-line/80 bg-card/90 p-3 transition hover:border-accent/40">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[11px] text-muted">{c.number}</span>
-                    <SeverityBadge value={c.severity} />
+                    <span className="flex items-center gap-1.5 font-mono text-[11px] text-fg/90">
+                      <span className={cn("h-2 w-2 rounded-[2px]", SEV_SQUARE[c.severity] ?? "bg-subtle")} />
+                      {c.number}
+                    </span>
+                    <span className="text-[10.5px] capitalize text-subtle">{c.severity}</span>
                   </div>
                   <div className="mt-1.5 line-clamp-2 text-sm">{c.title}</div>
-                  <div className="mt-2 flex items-center justify-between text-[11px] text-subtle">
-                    <span>{c.alert_count} alerts</span>
-                    <span>{relTime(c.updated_at)}</span>
+                  <div className="mt-2.5 flex items-center justify-between text-[11px] text-subtle">
+                    <span>
+                      {c.alert_count} alerts · {relTime(c.updated_at)}
+                    </span>
+                    {c.assignee ? (
+                      <span title={c.assignee.name} className="flex h-5 min-w-5 items-center justify-center rounded bg-accent/15 px-1 text-[10px] font-medium text-accent">
+                        {initials(c.assignee.name)}
+                      </span>
+                    ) : (
+                      <span className="text-[10.5px]">Unassigned</span>
+                    )}
                   </div>
                   {c.pending_actions > 0 && <div className="mt-2 text-[11px] text-accent">{c.pending_actions} action(s) awaiting approval</div>}
                 </Link>

@@ -50,7 +50,7 @@ export default function Settings() {
         right={
           editable && (
             <button className="btn-primary" disabled={!dirty || save.isPending} onClick={onSave}>
-              {save.isPending ? <Spinner className="text-black" /> : <Save className="h-4 w-4" />} Save changes
+              {save.isPending ? <Spinner className="text-white" /> : <Save className="h-4 w-4" />} Save changes
             </button>
           )
         }

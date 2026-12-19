@@ -117,7 +117,7 @@ function AlertDrawer({ id, onClose }: { id: string | null; onClose: () => void }
               })
             }
           >
-            {triage.isPending ? <Spinner className="text-black" /> : <Play className="h-4 w-4" />} Run triage
+            {triage.isPending ? <Spinner className="text-white" /> : <Play className="h-4 w-4" />} Run triage
           </button>
         ) : undefined
       }

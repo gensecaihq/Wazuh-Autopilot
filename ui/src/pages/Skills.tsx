@@ -127,7 +127,7 @@ function SkillDrawer({ id, onClose }: { id: string | null; onClose: () => void }
                   )
                 }
               >
-                {save.isPending ? <Spinner className="text-black" /> : <Save className="h-4 w-4" />} Save
+                {save.isPending ? <Spinner className="text-white" /> : <Save className="h-4 w-4" />} Save
               </button>
             </>
           ) : (

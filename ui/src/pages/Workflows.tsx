@@ -139,7 +139,7 @@ function WorkflowDetail({ wf }: { wf: Workflow }) {
                 save.mutate({ id: wf.id, body: { enabled, trigger } }, { onSuccess: () => toast.success("Workflow saved"), onError: (e) => toast.error("Save failed", errorMessage(e)) })
               }
             >
-              {save.isPending ? <Spinner className="text-black" /> : <Save className="h-4 w-4" />} Save
+              {save.isPending ? <Spinner className="text-white" /> : <Save className="h-4 w-4" />} Save
             </button>
           </div>
         )}
@@ -201,7 +201,7 @@ function RunModal({ wf, open, onClose }: { wf: Workflow; open: boolean; onClose:
               )
             }
           >
-            {run.isPending ? <Spinner className="text-black" /> : <Play className="h-4 w-4" />} Start run
+            {run.isPending ? <Spinner className="text-white" /> : <Play className="h-4 w-4" />} Start run
           </button>
         </>
       }
